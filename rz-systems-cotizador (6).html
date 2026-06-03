@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RZ Systems | Gestión Comercial</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root{
+  --b9:#0f2d5e;--b7:#1a4a96;--b6:#1e5cbf;--b5:#2563eb;--b4:#3b82f6;--b1:#dbeafe;--b0:#eff6ff;
+  --s9:#0f172a;--s8:#1e293b;--s7:#334155;--s6:#475569;--s5:#64748b;--s4:#94a3b8;--s3:#cbd5e1;--s2:#e2e8f0;--s1:#f1f5f9;--s0:#f8fafc;
+  --w:#fff;
+  --g6:#16a34a;--g1:#dcfce7;--g0:#f0fdf4;
+  --a6:#d97706;--a1:#fef3c7;--a0:#fffbeb;
+  --r6:#dc2626;--r1:#fee2e2;
+  --p6:#7c3aed;--p1:#ede9fe;--p0:#f5f3ff;
+  --t6:#0891b2;--t1:#cffafe;--t0:#ecfeff;
+  --font:'Inter',sans-serif;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --sh-lg:0 10px 15px rgba(0,0,0,.08),0 4px 6px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--s1);color:var(--s9);font-family:var(--font);min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-track{background:var(--s1);}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:3px;}
+
+.shell{display:flex;height:100vh;overflow:hidden;}
+.sidebar{width:242px;background:var(--b9);display:flex;flex-direction:column;flex-shrink:0;}
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.topbar{background:var(--w);border-bottom:1px solid var(--s2);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.topbar-title{font-size:15px;font-weight:700;color:var(--s9);}
+.topbar-sub{font-size:12px;color:var(--s5);margin-left:8px;}
+.content{padding:20px 24px;flex:1;overflow-y:auto;}
+
+/* SIDEBAR */
+.sb-brand{padding:16px 14px 12px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:9px;}
+.sb-icon{width:32px;height:32px;background:var(--b5);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;}
+.sb-text h1{font-size:14px;font-weight:700;color:#fff;}
+.sb-text p{font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.5px;text-transform:uppercase;margin-top:1px;}
+.sb-nav{padding:10px 7px;flex:1;overflow-y:auto;}
+.sb-sec{font-size:9px;font-weight:600;color:rgba(255,255,255,.28);letter-spacing:1.2px;text-transform:uppercase;padding:0 9px;margin:14px 0 4px;}
+.sb-sec:first-child{margin-top:2px;}
+.nav-btn{width:100%;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;border:none;background:none;color:rgba(255,255,255,.58);cursor:pointer;font-family:var(--font);font-size:13px;font-weight:500;transition:all .12s;text-align:left;}
+.nav-btn:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-btn.active{background:rgba(255,255,255,.13);color:#fff;font-weight:600;}
+.nav-btn i{width:15px;text-align:center;font-size:12px;opacity:.55;}
+.nav-btn.active i,.nav-btn:hover i{opacity:1;}
+.sb-ri{width:100%;padding:6px 9px;border-radius:5px;cursor:pointer;transition:background .1s;text-align:left;background:none;border:none;display:block;}
+.sb-ri:hover{background:rgba(255,255,255,.07);}
+.sb-ri-num{font-size:9px;color:rgba(255,255,255,.28);font-weight:500;}
+.sb-ri-name{font-size:12px;font-weight:500;color:rgba(255,255,255,.68);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sb-ri-row{display:flex;justify-content:space-between;margin-top:1px;}
+.sb-ri-amt{font-size:10px;color:rgba(255,255,255,.38);}
+.sb-footer{padding:9px 13px;border-top:1px solid rgba(255,255,255,.07);}
+.sb-footer p{font-size:10px;color:rgba(255,255,255,.18);text-align:center;}
+
+/* PANELS */
+.panel{display:none;}.panel.active{display:block;}
+
+/* CARDS */
+.card{background:var(--w);border:1px solid var(--s2);border-radius:8px;box-shadow:var(--sh);margin-bottom:14px;}
+.card-hdr{padding:11px 16px;border-bottom:1px solid var(--s1);display:flex;align-items:center;justify-content:space-between;}
+.card-ttl{font-size:11px;font-weight:700;color:var(--s6);text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:7px;}
+.card-body{padding:16px;}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;}
+.pill-blue{background:var(--b1);color:var(--b7);}
+.pill-green{background:var(--g1);color:var(--g6);}
+.pill-amber{background:var(--a1);color:var(--a6);}
+.pill-purple{background:var(--p1);color:var(--p6);}
+.pill-teal{background:var(--t1);color:var(--t6);}
+.pill-gray{background:var(--s1);color:var(--s6);}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+.kpi{background:var(--w);border:1px solid var(--s2);border-radius:8px;padding:14px 16px;box-shadow:var(--sh);}
+.kpi-ico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;margin-bottom:8px;}
+.kpi-ico.blue{background:var(--b0);color:var(--b6);}
+.kpi-ico.green{background:var(--g0);color:var(--g6);}
+.kpi-ico.amber{background:var(--a0);color:var(--a6);}
+.kpi-ico.purple{background:var(--p0);color:var(--p6);}
+.kpi-ico.teal{background:var(--t0);color:var(--t6);}
+.kpi-lbl{font-size:10px;font-weight:600;color:var(--s5);text-transform:uppercase;letter-spacing:.4px;margin-bottom:3px;}
+.kpi-val{font-size:19px;font-weight:800;letter-spacing:-.4px;}
+.kpi-val.blue{color:var(--b6);}.kpi-val.green{color:var(--g6);}.kpi-val.amber{color:var(--a6);}.kpi-val.purple{color:var(--p6);}.kpi-val.teal{color:var(--t6);}
+.kpi-sub{font-size:10px;color:var(--s4);margin-top:3px;}
+
+/* FORM */
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.f{display:flex;flex-direction:column;gap:3px;}
+.f label{font-size:11px;font-weight:600;color:var(--s6);}
+input[type=text],input[type=email],input[type=number],input[type=tel],input[type=date],select,textarea{
+  background:var(--w);border:1px solid var(--s3);border-radius:6px;padding:7px 10px;font-size:13px;color:var(--s9);font-family:var(--font);width:100%;transition:all .12s;
+}
+input[type=date]{color-scheme:light;}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394a3b8'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b5);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+input:disabled,select:disabled{background:var(--s0);color:var(--s4);cursor:not-allowed;}
+input::placeholder,textarea::placeholder{color:var(--s4);}
+textarea{resize:vertical;min-height:60px;}
+.nit-row{display:flex;gap:6px;}.nit-row select{width:84px;flex-shrink:0;}.nit-row input{flex:1;}
+.docnum-row{display:flex;gap:6px;align-items:stretch;}
+.docnum-pfx{font-size:13px;font-weight:600;color:var(--b7);background:var(--b0);border:1px solid var(--b1);border-radius:6px;padding:7px 10px;white-space:nowrap;display:flex;align-items:center;}
+.docnum-row input{flex:1;}
+.divider{height:1px;background:var(--s2);margin:12px 0;}
+
+/* STATUS */
+.status-track{display:flex;background:var(--w);border:1px solid var(--s2);border-radius:7px;overflow:hidden;margin-bottom:16px;box-shadow:var(--sh);}
+.st{flex:1;padding:8px 6px;text-align:center;font-size:11px;font-weight:500;color:var(--s4);border-right:1px solid var(--s2);}
+.st:last-child{border-right:none;}
+.st.a-cot{background:var(--b0);color:var(--b7);font-weight:600;}
+.st.a-pen{background:var(--a0);color:var(--a6);font-weight:600;}
+.st.a-pag{background:var(--g0);color:var(--g6);font-weight:600;}
+.st.a-fac{background:var(--p0);color:var(--p6);font-weight:600;}
+.st.done{color:var(--s5);}
+
+/* ITEMS */
+.items-hdr{display:grid;grid-template-columns:1fr 58px 118px 92px 32px;gap:7px;padding:0 2px 7px;border-bottom:1px solid var(--s2);margin-bottom:6px;}
+.items-hdr span{font-size:10px;font-weight:600;color:var(--s5);text-transform:uppercase;letter-spacing:.3px;}
+.items-hdr span:nth-child(n+2){text-align:right;}
+.item-row{display:grid;grid-template-columns:1fr 58px 118px 92px 32px;gap:7px;align-items:center;margin-bottom:5px;}
+.item-row input[type=number]{text-align:right;}
+.item-sub{font-size:12px;font-weight:600;color:var(--s7);text-align:right;padding:7px 2px;}
+.btn-del{background:none;border:1px solid transparent;cursor:pointer;color:var(--s4);font-size:12px;padding:5px;border-radius:5px;transition:all .12s;}
+.btn-del:hover{color:var(--r6);background:var(--r1);}
+.btn-del:disabled{opacity:.25;cursor:not-allowed;}
+.btn-add{background:none;border:1px dashed var(--s3);border-radius:6px;padding:6px 12px;font-size:12px;font-weight:500;color:var(--s5);cursor:pointer;margin-top:6px;transition:all .12s;font-family:var(--font);}
+.btn-add:hover{border-color:var(--b4);color:var(--b6);background:var(--b0);}
+.btn-add:disabled{opacity:.3;cursor:not-allowed;}
+
+/* EXTRAS */
+.extras-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;}
+.extra-tog{background:var(--w);border:1px solid var(--s2);border-radius:7px;padding:9px 11px;cursor:pointer;transition:all .12s;display:flex;align-items:center;gap:7px;}
+.extra-tog:hover{border-color:var(--s3);}
+.extra-tog.on{border-color:var(--b4);background:var(--b0);}
+.extra-tog input[type=checkbox]{accent-color:var(--b6);cursor:pointer;flex-shrink:0;width:14px;height:14px;}
+.extra-tog label{font-size:12px;font-weight:600;color:var(--s7);cursor:pointer;flex:1;}
+.extra-tog.on label{color:var(--b7);}
+.ev{font-size:10px;color:var(--b6);font-weight:600;}
+.extra-inp{margin-top:7px;display:none;}.extra-inp.show{display:block;}
+
+/* COST BOX */
+.cost-box{background:var(--p0);border:1px solid #c4b5fd;border-radius:7px;padding:12px;margin-top:14px;}
+.cost-box-ttl{font-size:10px;font-weight:700;color:var(--p6);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px;}
+.cost-row{display:grid;grid-template-columns:1fr 1fr 110px 32px;gap:7px;align-items:center;margin-bottom:7px;}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 284px;gap:16px;align-items:start;}
+.sticky-top{position:sticky;top:0;}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;border-bottom:1px solid var(--s1);}
+.sum-row .l{color:var(--s5);font-weight:500;}.sum-row .v{font-weight:600;color:var(--s8);}
+.sum-total{display:flex;justify-content:space-between;align-items:center;padding:10px 0 4px;}
+.sum-total .l{font-size:10px;font-weight:700;color:var(--s5);text-transform:uppercase;letter-spacing:.5px;}
+.sum-total .v{font-size:20px;font-weight:800;color:var(--b7);letter-spacing:-.4px;}
+.paid-seal{background:var(--g0);border:1px solid #86efac;border-radius:6px;padding:8px;text-align:center;font-size:12px;font-weight:700;color:var(--g6);margin-top:8px;}
+.pend-seal{background:var(--a0);border:1px solid #fcd34d;border-radius:6px;padding:8px;text-align:center;font-size:12px;font-weight:700;color:var(--a6);margin-top:8px;}
+
+/* BUTTONS */
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:9px 13px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all .12s;border:none;font-family:var(--font);margin-bottom:7px;}
+.btn:last-child{margin-bottom:0;}
+.btn-primary{background:var(--b6);color:#fff;}.btn-primary:hover{background:var(--b7);}
+.btn-success{background:var(--g6);color:#fff;}.btn-success:hover{background:#15803d;}
+.btn-warning{background:var(--a6);color:#fff;}.btn-warning:hover{background:#b45309;}
+.btn-teal{background:var(--t6);color:#fff;}.btn-teal:hover{background:#0e7490;}
+.btn-outline{background:var(--w);color:var(--s7);border:1px solid var(--s3);}.btn-outline:hover{background:var(--s0);}
+.btn-sm{font-size:11px;padding:6px 10px;}
+
+/* SEARCH DROPDOWN */
+.cs-wrap{position:relative;}
+.cs-wrap input{padding-right:32px!important;}
+.cs-ico{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--s4);font-size:12px;pointer-events:none;}
+.cs-drop{position:absolute;top:calc(100% + 3px);left:0;right:0;background:var(--w);border:1px solid var(--s2);border-radius:7px;z-index:100;box-shadow:var(--sh-lg);max-height:200px;overflow-y:auto;display:none;}
+.cs-drop.open{display:block;}
+.cs-opt{padding:9px 13px;cursor:pointer;transition:background .1s;border-bottom:1px solid var(--s1);}
+.cs-opt:last-child{border-bottom:none;}
+.cs-opt:hover{background:var(--b0);}
+.cs-opt-name{font-size:13px;font-weight:600;color:var(--s8);}
+.cs-opt-sub{font-size:11px;color:var(--s5);margin-top:1px;}
+.cs-empty{padding:10px 13px;font-size:12px;color:var(--s5);text-align:center;}
+.cs-add{padding:8px 13px;font-size:12px;font-weight:600;color:var(--b6);cursor:pointer;border-top:1px solid var(--s1);display:flex;align-items:center;gap:6px;}
+.cs-add:hover{background:var(--b0);}
+
+/* TABLES */
+.dt{width:100%;border-collapse:collapse;}
+.dt th{font-size:10px;font-weight:700;color:var(--s5);letter-spacing:.4px;text-transform:uppercase;padding:9px 13px;text-align:left;background:var(--s0);border-bottom:1px solid var(--s2);}
+.dt td{padding:10px 13px;border-bottom:1px solid var(--s1);font-size:13px;color:var(--s8);vertical-align:middle;}
+.dt tr:last-child td{border-bottom:none;}
+.dt tbody tr:hover td{background:var(--s0);}
+.dt tbody tr.clink:hover td{background:var(--b0);cursor:pointer;}
+.tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:5px;cursor:pointer;border:none;transition:all .12s;display:inline-flex;align-items:center;gap:4px;}
+.tag:hover{filter:brightness(.94);}
+.t-blue{background:var(--b1);color:var(--b7);}.t-amber{background:var(--a1);color:var(--a6);}.t-green{background:var(--g1);color:var(--g6);}
+.t-red{background:var(--r1);color:var(--r6);}.t-teal{background:var(--t1);color:var(--t6);}.t-gray{background:var(--s1);color:var(--s6);}
+.acts{display:flex;gap:5px;flex-wrap:wrap;}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.modal-bg.open{display:flex;}
+.modal{background:var(--w);border:1px solid var(--s2);border-radius:10px;padding:22px;width:520px;max-width:96vw;max-height:92vh;overflow-y:auto;box-shadow:var(--sh-lg);}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.modal h3{font-size:15px;font-weight:700;color:var(--s9);}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--s4);font-size:15px;padding:4px;border-radius:4px;}
+.modal-close:hover{background:var(--s1);color:var(--s7);}
+.modal-acts{display:flex;gap:8px;margin-top:16px;}
+.modal-acts .btn{margin-bottom:0;}
+
+/* DETAIL VIEW */
+.det-hdr{background:var(--w);border:1px solid var(--s2);border-radius:8px;padding:16px 18px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-start;box-shadow:var(--sh);}
+.det-name{font-size:19px;font-weight:800;color:var(--s9);letter-spacing:-.3px;}
+.det-meta{font-size:12px;color:var(--s5);margin-top:4px;line-height:1.6;}
+.det-stat-val{font-size:20px;font-weight:800;letter-spacing:-.4px;}
+
+/* EQUIPMENT */
+.equip-card{background:var(--w);border:1px solid var(--s2);border-radius:8px;box-shadow:var(--sh);cursor:pointer;transition:all .12s;overflow:hidden;}
+.equip-card:hover{border-color:var(--b4);box-shadow:0 4px 12px rgba(37,99,235,.1);}
+.equip-card-top{padding:14px 16px;border-bottom:1px solid var(--s1);}
+.equip-card-type{font-size:10px;font-weight:700;color:var(--s5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;}
+.equip-card-name{font-size:14px;font-weight:700;color:var(--s9);}
+.equip-card-serial{font-size:11px;color:var(--s5);margin-top:2px;font-family:monospace;}
+.equip-card-bottom{padding:10px 16px;display:flex;justify-content:space-between;align-items:center;background:var(--s0);}
+.equip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:0;}
+
+/* SERV HISTORY */
+.serv-item{background:var(--s0);border:1px solid var(--s2);border-radius:7px;padding:12px 14px;margin-bottom:8px;}
+.serv-item:last-child{margin-bottom:0;}
+.serv-item-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.serv-desc{font-size:13px;font-weight:600;color:var(--s8);}
+.serv-date{font-size:11px;color:var(--s5);}
+.serv-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+
+.empty-state{text-align:center;padding:40px 20px;}
+.empty-state i{font-size:28px;margin-bottom:10px;display:block;color:var(--s3);}
+.empty-state p{font-size:12px;color:var(--s5);}
+
+/* BAL ROW */
+.bal-row{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--s1);cursor:pointer;transition:background .1s;}
+.bal-row:last-child{border-bottom:none;}
+.bal-row:hover{background:var(--b0);}
+.bal-row .bname{font-size:13px;font-weight:600;}
+.bal-row .bmeta{font-size:11px;color:var(--s4);margin-top:1px;}
+.bal-row .bamt{font-weight:700;color:var(--b7);}
+.bal-row .bprofit{font-size:11px;color:var(--g6);margin-top:1px;text-align:right;}
+
+#pdf-render{position:absolute;left:-9999px;top:-9999px;}
+
+/* ── LOGIN ── */
+#login-screen{position:fixed;inset:0;background:var(--b9);z-index:9999;display:flex;align-items:center;justify-content:center;}
+.login-box{background:var(--w);border-radius:14px;padding:40px 36px;width:360px;box-shadow:0 24px 48px rgba(0,0,0,.25);}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px;}
+.login-icon{width:42px;height:42px;background:var(--b5);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;}
+.login-title{font-size:18px;font-weight:800;color:var(--s9);}
+.login-sub{font-size:11px;color:var(--s5);margin-top:1px;}
+.login-label{font-size:12px;font-weight:600;color:var(--s6);margin-bottom:4px;display:block;}
+.login-input{width:100%;border:1px solid var(--s3);border-radius:7px;padding:10px 12px;font-size:14px;color:var(--s9);font-family:var(--font);transition:border-color .15s;}
+.login-input:focus{outline:none;border-color:var(--b5);box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+.login-btn{width:100%;background:var(--b6);color:#fff;border:none;border-radius:7px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;font-family:var(--font);transition:background .15s;}
+.login-btn:hover{background:var(--b7);}
+.login-err{color:var(--r6);font-size:12px;margin-top:8px;text-align:center;min-height:16px;}
+.login-hint{font-size:11px;color:var(--s4);text-align:center;margin-top:12px;}
+.login-lock{text-align:center;margin-bottom:20px;}
+.login-lock i{font-size:36px;color:var(--b5);}
+
+/* ── MESSAGES MODAL ── */
+.msg-modal{width:560px;}
+.msg-type-row{display:flex;gap:8px;margin-bottom:14px;}
+.msg-type-btn{flex:1;padding:9px;border-radius:7px;border:1px solid var(--s3);background:var(--w);cursor:pointer;font-family:var(--font);font-size:13px;font-weight:600;color:var(--s6);transition:all .12s;text-align:center;}
+.msg-type-btn:hover{border-color:var(--s4);}
+.msg-type-btn.on-wa{border-color:#25d366;background:#f0fdf4;color:#15803d;}
+.msg-type-btn.on-mail{border-color:var(--b4);background:var(--b0);color:var(--b7);}
+.msg-template-list{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.msg-tpl{background:var(--s0);border:1px solid var(--s2);border-radius:7px;padding:10px 13px;cursor:pointer;transition:all .12s;}
+.msg-tpl:hover{border-color:var(--b4);background:var(--b0);}
+.msg-tpl.selected{border-color:var(--b5);background:var(--b0);}
+.msg-tpl-title{font-size:12px;font-weight:700;color:var(--s8);}
+.msg-tpl-preview{font-size:11px;color:var(--s5);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.msg-preview-box{background:var(--s0);border:1px solid var(--s2);border-radius:7px;padding:12px;font-size:13px;color:var(--s7);line-height:1.6;white-space:pre-wrap;max-height:180px;overflow-y:auto;margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-icon">RZ</div>
+    <div class="sb-text"><h1>RZ Systems</h1><p>Gestión Comercial</p></div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Inicio</div>
+    <button class="nav-btn" onclick="showP('balance')" id="nb-balance"><i class="fas fa-chart-bar"></i> Balance</button>
+    <div class="sb-sec">Crear</div>
+    <button class="nav-btn" onclick="newDoc('cotizacion')" id="nb-editor"><i class="fas fa-file-alt"></i> Nueva Cotización</button>
+    <button class="nav-btn" onclick="newDoc('factura_directa')" id="nb-factura"><i class="fas fa-file-invoice-dollar"></i> Nueva Factura</button>
+    <div class="sb-sec">Registros</div>
+    <button class="nav-btn" onclick="showP('historial')" id="nb-historial"><i class="fas fa-list-ul"></i> Historial</button>
+    <button class="nav-btn" onclick="showP('equipos')" id="nb-equipos"><i class="fas fa-laptop"></i> Equipos</button>
+    <div class="sb-sec">Agenda</div>
+    <button class="nav-btn" onclick="showP('clientes')" id="nb-clientes"><i class="fas fa-users"></i> Clientes</button>
+    <button class="nav-btn" onclick="showP('proveedores')" id="nb-proveedores"><i class="fas fa-truck"></i> Proveedores</button>
+    <div class="sb-sec">Cotizaciones Recientes</div>
+    <div id="sb-cots"><p style="font-size:10px;color:rgba(255,255,255,.22);padding:2px 9px;">Sin cotizaciones</p></div>
+    <div class="sb-sec">Facturas Recientes</div>
+    <div id="sb-facs"><p style="font-size:10px;color:rgba(255,255,255,.22);padding:2px 9px;">Sin facturas</p></div>
+  </div>
+  <div class="sb-footer"><p>RZ Systems v3.2 · 2026</p></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;">
+      <span class="topbar-title" id="topbar-title">Balance General</span>
+      <span class="topbar-sub" id="topbar-sub">Resumen financiero</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div id="topbar-right"></div>
+      <button onclick="changePassword()" style="background:none;border:1px solid var(--s2);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:11px;color:var(--s5);font-family:var(--font);transition:all .12s;" title="Cambiar contraseña"><i class="fas fa-key"></i></button>
+      <button onclick="lockApp()" style="background:none;border:1px solid var(--s2);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:11px;color:var(--s5);font-family:var(--font);transition:all .12s;" title="Bloquear"><i class="fas fa-lock"></i></button>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- BALANCE -->
+    <div class="panel active" id="panel-balance">
+      <div class="kpi-grid" id="kpis"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+        <div class="card">
+          <div class="card-hdr"><span class="card-ttl"><i class="fas fa-check-circle" style="color:var(--g6);"></i>Facturas Pagadas</span><span style="font-size:10px;color:var(--s4);">Doble clic para abrir</span></div>
+          <div id="bal-pag"></div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-ttl"><i class="fas fa-clock" style="color:var(--a6);"></i>Pendientes de Pago</span><span style="font-size:10px;color:var(--s4);">Doble clic para abrir</span></div>
+          <div id="bal-pen"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-ttl"><i class="fas fa-file-alt" style="color:var(--b6);"></i>Cotizaciones Activas</span><span style="font-size:10px;color:var(--s4);">Doble clic para abrir</span></div>
+        <div id="bal-cot"></div>
+      </div>
+    </div>
+
+    <!-- EDITOR -->
+    <div class="panel" id="panel-editor">
+      <div class="status-track">
+        <div class="st a-cot" id="st1">Cotización</div>
+        <div class="st" id="st2">Pendiente de Pago</div>
+        <div class="st" id="st3">Pagada</div>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl"><i class="fas fa-hashtag" style="color:var(--b5);"></i>Número y Fecha</span></div>
+            <div class="card-body">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="f"><label>Número de Documento</label>
+                  <div class="docnum-row"><div class="docnum-pfx" id="doc-pfx">COT-</div><input type="text" id="doc-num" placeholder="2026-001" maxlength="20"></div>
+                </div>
+                <div class="f"><label>Fecha</label><input type="date" id="doc-fecha"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl"><i class="fas fa-user" style="color:var(--b5);"></i>Cliente</span></div>
+            <div class="card-body">
+              <div class="f" style="margin-bottom:10px;"><label>Buscar cliente guardado</label>
+                <div class="cs-wrap">
+                  <input type="text" id="cs-cliente" placeholder="Nombre o identificación..." oninput="filterC(this.value,'cliente')" onfocus="openDrop('cliente')" onblur="setTimeout(()=>closeDrop('cliente'),180)">
+                  <i class="fas fa-search cs-ico"></i><div class="cs-drop" id="drop-cliente"></div>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="fg">
+                <div class="f"><label>Nombre / Razón Social</label><input type="text" id="c-nom" placeholder="Empresa S.A.S."></div>
+                <div class="f"><label>Identificación</label>
+                  <div class="nit-row"><select id="c-idt"><option>NIT</option><option>CC</option><option>CE</option><option>PAS</option></select><input type="text" id="c-nit" placeholder="800.123.456"></div>
+                </div>
+                <div class="f"><label>Correo</label><input type="email" id="c-mail" placeholder="cliente@empresa.com"></div>
+                <div class="f"><label>Teléfono</label><input type="tel" id="c-tel" placeholder="311 XXX XXXX"></div>
+                <div class="f" style="grid-column:span 2;"><label>Dirección</label><input type="text" id="c-dir" placeholder="Cra. 5 #12-34, Ciudad"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl"><i class="fas fa-list" style="color:var(--b5);"></i>Ítems y Servicios</span></div>
+            <div class="card-body">
+              <div class="items-hdr"><span>Descripción</span><span>Cant.</span><span>P. Unit.</span><span>Subtotal</span><span></span></div>
+              <div id="items-box"></div>
+              <button class="btn-add" id="btn-add-item" onclick="addItem()"><i class="fas fa-plus"></i> Agregar línea</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl"><i class="fas fa-sliders-h" style="color:var(--b5);"></i>Cargos y Descuentos</span></div>
+            <div class="card-body">
+              <div class="extras-grid">
+                <div><div class="extra-tog" id="tog-iva" onclick="toggleX('iva')"><input type="checkbox" id="chk-iva" onchange="calc()"><label for="chk-iva">IVA 19%</label><span class="ev" id="ev-iva"></span></div></div>
+                <div>
+                  <div class="extra-tog" id="tog-desc" onclick="toggleX('desc')"><input type="checkbox" id="chk-desc" onchange="calc()"><label for="chk-desc">Descuento</label><span class="ev" id="ev-desc"></span></div>
+                  <div class="extra-inp" id="wrap-desc"><input type="number" id="val-desc" placeholder="% descuento" min="0" max="100" oninput="calc()" style="margin-top:6px;"></div>
+                </div>
+                <div>
+                  <div class="extra-tog" id="tog-dom" onclick="toggleX('dom')"><input type="checkbox" id="chk-dom" onchange="calc()"><label for="chk-dom">Domicilio</label><span class="ev" id="ev-dom"></span></div>
+                  <div class="extra-inp" id="wrap-dom"><input type="number" id="val-dom" placeholder="$ valor" min="0" oninput="calc()" style="margin-top:6px;"></div>
+                </div>
+              </div>
+              <div class="cost-box" id="cost-sec">
+                <div class="cost-box-ttl"><i class="fas fa-lock" style="margin-right:5px;"></i>Costos de Proveedor — Solo visible para ti</div>
+                <div id="cost-rows"></div>
+                <button class="btn-add" style="border-color:#c4b5fd;color:var(--p6);" id="btn-add-cost" onclick="addCost()"><i class="fas fa-plus"></i> Agregar costo</button>
+                <div style="font-size:12px;font-weight:600;color:var(--p6);margin-top:8px;" id="cost-lbl"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- ASIDE -->
+        <div class="sticky-top">
+          <div class="card">
+            <div class="card-hdr"><span class="card-ttl">Resumen</span></div>
+            <div class="card-body">
+              <div id="num-info" style="display:none;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--s7);"></div>
+              <div class="sum-row"><span class="l">Subtotal</span><span class="v" id="res-sub">$ 0</span></div>
+              <div class="sum-row" id="row-desc" style="display:none;"><span class="l" style="color:var(--r6);">Descuento</span><span class="v" style="color:var(--r6);" id="res-desc">-$ 0</span></div>
+              <div class="sum-row" id="row-iva" style="display:none;"><span class="l">IVA 19%</span><span class="v" id="res-iva">$ 0</span></div>
+              <div class="sum-row" id="row-dom" style="display:none;"><span class="l">Domicilio</span><span class="v" id="res-dom">$ 0</span></div>
+              <div class="sum-total"><span class="l">Total Cliente</span><span class="v" id="res-total">$ 0</span></div>
+              <div id="profit-sec" style="display:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--s2);">
+                <div class="sum-row"><span class="l" style="color:var(--p6);">Costos Proveedor</span><span class="v" style="color:var(--p6);" id="res-cost">$ 0</span></div>
+                <div class="sum-row"><span class="l" style="color:var(--g6);">Ganancia Neta</span><span class="v" style="color:var(--g6);" id="res-profit">$ 0</span></div>
+              </div>
+              <div id="doc-seal" style="display:none;"></div>
+            </div>
+          </div>
+          <div id="action-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="panel" id="panel-historial">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-hdr"><span class="card-ttl">Historial de Documentos</span><span style="font-size:10px;color:var(--s4);">Doble clic para abrir</span></div>
+        <div id="hist-body"></div>
+      </div>
+    </div>
+
+    <!-- EQUIPOS -->
+    <div class="panel" id="panel-equipos">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <div>
+          <div style="font-size:13px;font-weight:600;color:var(--s7);">Hoja de Vida de Equipos</div>
+          <div style="font-size:11px;color:var(--s5);margin-top:2px;">Computadores, impresoras, escáneres y más</div>
+        </div>
+        <button class="btn btn-teal" style="width:auto;padding:8px 16px;" onclick="openEquipoModal()"><i class="fas fa-plus"></i> Nuevo Equipo</button>
+      </div>
+      <div id="equipos-grid" class="equip-grid"></div>
+    </div>
+
+    <!-- EQUIPO DETAIL -->
+    <div class="panel" id="panel-equipo-detail">
+      <div style="margin-bottom:12px;">
+        <button class="btn btn-outline btn-sm" style="width:auto;" onclick="showP('equipos')"><i class="fas fa-arrow-left"></i> Volver a Equipos</button>
+      </div>
+      <div id="equipo-detail-content"></div>
+    </div>
+
+    <!-- CLIENTES -->
+    <div class="panel" id="panel-clientes">
+      <div style="margin-bottom:12px;"><button class="btn btn-primary" style="width:auto;" onclick="openContactModal('cliente')"><i class="fas fa-plus"></i> Nuevo Cliente</button></div>
+      <div class="card" style="margin-bottom:0;"><div class="card-hdr"><span class="card-ttl">Directorio de Clientes</span><span style="font-size:10px;color:var(--s4);">Clic para ver ficha</span></div><div id="clientes-body"></div></div>
+    </div>
+
+    <!-- PROVEEDORES -->
+    <div class="panel" id="panel-proveedores">
+      <div style="margin-bottom:12px;"><button class="btn btn-primary" style="width:auto;" onclick="openContactModal('proveedor')"><i class="fas fa-plus"></i> Nuevo Proveedor</button></div>
+      <div class="card" style="margin-bottom:0;"><div class="card-hdr"><span class="card-ttl">Directorio de Proveedores</span><span style="font-size:10px;color:var(--s4);">Clic para ver ficha</span></div><div id="proveedores-body"></div></div>
+    </div>
+
+    <!-- CLIENTE DETAIL -->
+    <div class="panel" id="panel-cliente-detail">
+      <div style="margin-bottom:12px;"><button class="btn btn-outline btn-sm" style="width:auto;" onclick="showP('clientes')"><i class="fas fa-arrow-left"></i> Volver</button></div>
+      <div id="cliente-detail"></div>
+    </div>
+
+    <!-- PROVEEDOR DETAIL -->
+    <div class="panel" id="panel-proveedor-detail">
+      <div style="margin-bottom:12px;"><button class="btn btn-outline btn-sm" style="width:auto;" onclick="showP('proveedores')"><i class="fas fa-arrow-left"></i> Volver</button></div>
+      <div id="proveedor-detail"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL CONTACTO -->
+<div class="modal-bg" id="contact-modal">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="contact-modal-title">Nuevo Cliente</h3><button class="modal-close" onclick="closeModal('contact-modal')"><i class="fas fa-times"></i></button></div>
+    <div class="fg" style="margin-bottom:10px;">
+      <div class="f"><label>Nombre / Razón Social *</label><input type="text" id="m-nom" placeholder="Juan Pérez o Empresa S.A.S."></div>
+      <div class="f"><label>Identificación</label><div class="nit-row"><select id="m-idt"><option>NIT</option><option>CC</option><option>CE</option><option>PAS</option></select><input type="text" id="m-nit" placeholder="800.123.456"></div></div>
+      <div class="f"><label>Correo</label><input type="email" id="m-mail" placeholder="correo@empresa.com"></div>
+      <div class="f"><label>Teléfono</label><input type="tel" id="m-tel" placeholder="311 XXX XXXX"></div>
+      <div class="f" style="grid-column:span 2;"><label>Dirección</label><input type="text" id="m-dir" placeholder="Cra. 5 #12-34, Ciudad"></div>
+      <div class="f" style="grid-column:span 2;"><label>Notas</label><textarea id="m-notas" placeholder="Información adicional..."></textarea></div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-primary" onclick="saveContact()" style="flex:1;"><i class="fas fa-save"></i> Guardar</button>
+      <button class="btn btn-outline" onclick="closeModal('contact-modal')" style="width:auto;padding:9px 16px;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EQUIPO -->
+<div class="modal-bg" id="equipo-modal">
+  <div class="modal" style="width:560px;">
+    <div class="modal-hdr"><h3 id="equipo-modal-title">Nuevo Equipo</h3><button class="modal-close" onclick="closeModal('equipo-modal')"><i class="fas fa-times"></i></button></div>
+    <div class="fg3" style="margin-bottom:10px;">
+      <div class="f"><label>Tipo de Equipo *</label>
+        <select id="eq-tipo"><option value="">— Seleccionar —</option><option>Computador de Escritorio</option><option>Portátil / Laptop</option><option>Impresora</option><option>Escáner</option><option>Multifuncional</option><option>Servidor</option><option>Monitor</option><option>Otro</option></select>
+      </div>
+      <div class="f"><label>Marca *</label><input type="text" id="eq-marca" placeholder="HP, Dell, Epson..."></div>
+      <div class="f"><label>Modelo *</label><input type="text" id="eq-modelo" placeholder="Ej: LaserJet Pro 400"></div>
+    </div>
+    <div class="fg3" style="margin-bottom:10px;">
+      <div class="f"><label>Número de Serie</label><input type="text" id="eq-serial" placeholder="S/N del equipo"></div>
+      <div class="f"><label>Fecha de Ingreso / Recepción</label><input type="date" id="eq-fecha"></div>
+      <div class="f"><label>Fecha de Salida</label><input type="date" id="eq-fecha-salida"></div>
+    </div>
+    <div class="fg" style="margin-bottom:10px;">
+      <div class="f"><label>Cliente Propietario</label>
+        <div class="cs-wrap">
+          <input type="text" id="eq-cliente-search" placeholder="Buscar cliente..." oninput="filterC(this.value,'cliente','eq')" onfocus="openDrop('cliente','eq')" onblur="setTimeout(()=>closeDrop('cliente','eq'),180)">
+          <i class="fas fa-search cs-ico"></i><div class="cs-drop" id="drop-cliente-eq"></div>
+        </div>
+        <input type="hidden" id="eq-cliente-nom">
+      </div>
+      <div class="f"><label>Enviado a Proveedor</label>
+        <div class="cs-wrap">
+          <input type="text" id="eq-prov-search" placeholder="Buscar proveedor..." oninput="filterC(this.value,'proveedor','eq-prov')" onfocus="openDrop('proveedor','eq-prov')" onblur="setTimeout(()=>closeDrop('proveedor','eq-prov'),180)">
+          <i class="fas fa-search cs-ico"></i><div class="cs-drop" id="drop-proveedor-eq-prov"></div>
+        </div>
+        <input type="hidden" id="eq-prov-nom">
+      </div>
+    </div>
+    <div class="f" style="margin-bottom:10px;"><label>Especificaciones / Observaciones</label><textarea id="eq-obs" placeholder="RAM, disco duro, garantía, accesorios, estado físico al recibir..."></textarea></div>
+    <div class="f" style="margin-bottom:10px;">
+      <label>Fotos del Equipo</label>
+      <input type="file" id="eq-fotos" accept="image/*" multiple style="font-size:12px;padding:6px;">
+      <div id="eq-fotos-preview" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+      <div id="eq-fotos-existing" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;"></div>
+    </div>
+    <div class="modal-acts">
+      <button class="btn btn-teal" onclick="saveEquipo()" style="flex:1;"><i class="fas fa-save"></i> Guardar Equipo</button>
+      <button class="btn btn-outline" onclick="closeModal('equipo-modal')" style="width:auto;padding:9px 16px;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SERVICIO / ESTADO -->
+<div class="modal-bg" id="servicio-modal">
+  <div class="modal" style="width:540px;">
+    <div class="modal-hdr"><h3 id="servicio-modal-title">Registrar Acción</h3><button class="modal-close" onclick="closeModal('servicio-modal')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="sv-equipo-id">
+    <div class="fg" style="margin-bottom:10px;">
+      <div class="f"><label>Fecha *</label><input type="date" id="sv-fecha"></div>
+      <div class="f"><label>Nuevo Estado del Equipo *</label>
+        <select id="sv-estado" onchange="onEstadoChange(this.value)">
+          <option value="Se recibió el equipo">Se recibió el equipo</option>
+          <option value="En diagnóstico">En diagnóstico</option>
+          <option value="En reparación">En reparación</option>
+          <option value="En reparación con proveedor">En reparación con proveedor</option>
+          <option value="Esperando repuesto">Esperando repuesto</option>
+          <option value="Listo para entrega">Listo para entrega</option>
+          <option value="Programado para entrega">Programado para entrega</option>
+          <option value="Entregado al cliente">Entregado al cliente</option>
+          <option value="Operativo">Operativo</option>
+          <option value="Fuera de servicio">Fuera de servicio</option>
+          <option value="Dado de baja">Dado de baja</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+    </div>
+    <!-- Proveedor (solo si estado = "En reparación con proveedor") -->
+    <div class="f" id="sv-prov-wrap" style="margin-bottom:10px;display:none;">
+      <label>Proveedor que realiza la reparación</label>
+      <div class="cs-wrap">
+        <input type="text" id="sv-prov-search" placeholder="Buscar proveedor..." oninput="filterC(this.value,'proveedor','sv-prov')" onfocus="openDrop('proveedor','sv-prov')" onblur="setTimeout(()=>closeDrop('proveedor','sv-prov'),180)">
+        <i class="fas fa-search cs-ico"></i><div class="cs-drop" id="drop-proveedor-sv-prov"></div>
+      </div>
+      <input type="hidden" id="sv-prov-nom">
+    </div>
+    <div class="f" style="margin-bottom:10px;"><label>Descripción / Nota de esta acción *</label><textarea id="sv-desc" placeholder="¿Qué se hizo? ¿Qué se encontró? ¿Qué sigue?..." style="min-height:80px;"></textarea></div>
+    <div class="fg" style="margin-bottom:10px;">
+      <div class="f"><label>Tipo de Servicio</label>
+        <select id="sv-tipo"><option>Mantenimiento Preventivo</option><option>Mantenimiento Correctivo</option><option>Diagnóstico</option><option>Instalación de Software</option><option>Limpieza</option><option>Cambio de Repuesto</option><option>Actualización de Hardware</option><option>Entrega</option><option>Otro</option></select>
+      </div>
+      <div class="f"><label>Factura / Cotización Relacionada</label>
+        <select id="sv-doc"><option value="">— Sin documento —</option></select>
+      </div>
+    </div>
+    <div class="f" style="margin-bottom:10px;"><label>Técnico Responsable</label><input type="text" id="sv-tecnico" placeholder="Nombre del técnico"></div>
+    <div class="modal-acts">
+      <button class="btn btn-primary" onclick="saveServicio()" style="flex:1;"><i class="fas fa-save"></i> Registrar Acción</button>
+      <button class="btn btn-outline" onclick="closeModal('servicio-modal')" style="width:auto;padding:9px 16px;">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-lock"><i class="fas fa-lock"></i></div>
+    <div class="login-logo">
+      <div class="login-icon">RZ</div>
+      <div><div class="login-title">RZ Systems</div><div class="login-sub">Gestión Comercial · Acceso Privado</div></div>
+    </div>
+    <div id="login-setup" style="display:none;">
+      <p style="font-size:13px;color:var(--s6);margin-bottom:16px;">Es tu primera vez. Crea una contraseña para proteger el sistema.</p>
+      <label class="login-label">Nueva Contraseña</label>
+      <input type="password" id="setup-pass1" class="login-input" placeholder="Mínimo 4 caracteres">
+      <label class="login-label" style="margin-top:10px;">Confirmar Contraseña</label>
+      <input type="password" id="setup-pass2" class="login-input" placeholder="Repite la contraseña" onkeydown="if(event.key==='Enter')setupPassword()">
+      <button class="login-btn" onclick="setupPassword()"><i class="fas fa-shield-alt"></i> Crear Contraseña</button>
+      <div class="login-err" id="setup-err"></div>
+    </div>
+    <div id="login-form">
+      <label class="login-label">Contraseña</label>
+      <input type="password" id="login-pass" class="login-input" placeholder="Ingresa tu contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="login-btn" onclick="doLogin()"><i class="fas fa-sign-in-alt"></i> Ingresar</button>
+      <div class="login-err" id="login-err"></div>
+      <p class="login-hint">Acceso exclusivo · RZ Systems</p>
+    </div>
+  </div>
+</div>
+
+<!-- MESSAGES MODAL -->
+<div class="modal-bg" id="msg-modal">
+  <div class="modal msg-modal">
+    <div class="modal-hdr">
+      <h3 id="msg-modal-title">Enviar Mensaje</h3>
+      <button class="modal-close" onclick="closeModal('msg-modal')"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="font-size:12px;color:var(--s5);margin-bottom:12px;">
+      <span id="msg-recipient-info"></span>
+    </div>
+    <!-- Channel selector -->
+    <div class="msg-type-row">
+      <button class="msg-type-btn" id="msg-btn-wa" onclick="selectMsgChannel('wa')">
+        <i class="fab fa-whatsapp" style="margin-right:5px;font-size:14px;"></i>WhatsApp
+      </button>
+      <button class="msg-type-btn" id="msg-btn-mail" onclick="selectMsgChannel('mail')">
+        <i class="fas fa-envelope" style="margin-right:5px;"></i>Correo Electrónico
+      </button>
+    </div>
+    <!-- Templates -->
+    <div style="font-size:11px;font-weight:700;color:var(--s5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Selecciona un mensaje</div>
+    <div class="msg-template-list" id="msg-template-list"></div>
+    <!-- Preview & edit -->
+    <div style="font-size:11px;font-weight:700;color:var(--s5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Vista previa / Editar</div>
+    <textarea id="msg-preview" class="msg-preview-box" style="width:100%;font-family:var(--font);resize:vertical;" rows="6"></textarea>
+    <div class="modal-acts">
+      <button class="btn btn-success" id="msg-send-btn" onclick="sendMsg()" style="flex:1;"><i class="fas fa-paper-plane"></i> Enviar</button>
+      <button class="btn btn-outline" onclick="closeModal('msg-modal')" style="width:auto;padding:9px 16px;">Cancelar</button>
+    </div>
+  </div>
+</div>
+<div id="pdf-render">
+  <div id="pdf-doc" style="width:794px;background:white;color:#0f172a;font-family:'Arial','Helvetica',sans-serif;">
+    <div style="background:#0f2d5e;padding:40px 50px 36px;display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <div style="font-size:34px;font-weight:900;color:white;letter-spacing:-1px;line-height:1;">RZ <span style="color:#60a5fa;">SYSTEMS</span></div>
+        <div style="font-size:9px;letter-spacing:4px;color:rgba(255,255,255,.35);margin-top:5px;font-weight:600;text-transform:uppercase;">Soluciones Tecnológicas</div>
+      </div>
+      <div style="text-align:right;">
+        <div id="pdf-type" style="font-size:21px;font-weight:900;color:#60a5fa;letter-spacing:4px;text-transform:uppercase;"></div>
+        <div id="pdf-num" style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px;font-weight:600;"></div>
+        <div id="pdf-date" style="font-size:11px;color:rgba(255,255,255,.3);margin-top:2px;"></div>
+        <div id="pdf-badge" style="display:none;margin-top:12px;font-size:10px;font-weight:800;padding:5px 13px;border-radius:5px;letter-spacing:1.5px;text-transform:uppercase;"></div>
+      </div>
+    </div>
+    <div style="padding:36px 50px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:28px;padding-bottom:22px;border-bottom:1px solid #e2e8f0;">
+        <div style="width:55%;">
+          <div style="font-size:9px;color:#94a3b8;font-weight:700;letter-spacing:2px;margin-bottom:7px;text-transform:uppercase;">Cliente</div>
+          <div id="pdf-cliente" style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.2;"></div>
+          <div id="pdf-nit"  style="font-size:12px;margin-top:5px;color:#334155;font-weight:600;display:none;"></div>
+          <div id="pdf-mail" style="font-size:11px;margin-top:3px;color:#64748b;display:none;"></div>
+          <div id="pdf-tel"  style="font-size:11px;margin-top:2px;color:#64748b;display:none;"></div>
+          <div id="pdf-dir"  style="font-size:11px;margin-top:2px;color:#64748b;display:none;"></div>
+        </div>
+        <div style="text-align:right;width:38%;">
+          <div style="font-size:9px;color:#94a3b8;font-weight:700;letter-spacing:2px;margin-bottom:7px;text-transform:uppercase;">Emisor</div>
+          <div style="font-size:13px;font-weight:800;color:#0f172a;">RZ Systems</div>
+          <div style="font-size:11px;color:#64748b;margin-top:3px;">NIT: 1098801844</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">rzsystems@gmail.com</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">311 590 7997</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px;">Floridablanca, Santander</div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead><tr style="background:#f8fafc;">
+          <th style="padding:10px 13px;font-size:10px;font-weight:700;color:#64748b;text-align:left;border-bottom:2px solid #0f2d5e;letter-spacing:1px;text-transform:uppercase;">Descripción</th>
+          <th style="padding:10px 13px;font-size:10px;font-weight:700;color:#64748b;text-align:right;border-bottom:2px solid #0f2d5e;letter-spacing:1px;text-transform:uppercase;">Cant.</th>
+          <th style="padding:10px 13px;font-size:10px;font-weight:700;color:#64748b;text-align:right;border-bottom:2px solid #0f2d5e;letter-spacing:1px;text-transform:uppercase;">Valor Unit.</th>
+          <th style="padding:10px 13px;font-size:10px;font-weight:700;color:#64748b;text-align:right;border-bottom:2px solid #0f2d5e;letter-spacing:1px;text-transform:uppercase;">Total</th>
+        </tr></thead>
+        <tbody id="pdf-items"></tbody>
+      </table>
+      <div style="display:flex;justify-content:flex-end;margin-top:24px;">
+        <div style="width:268px;">
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #e2e8f0;">
+            <span style="color:#64748b;font-weight:500;">Subtotal:</span><span id="pdf-sub" style="font-weight:700;color:#0f172a;"></span>
+          </div>
+          <div id="pdf-extras"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:11px;margin-top:5px;border-top:2px solid #0f2d5e;">
+            <span style="font-size:10px;letter-spacing:2px;font-weight:700;color:#64748b;text-transform:uppercase;">Total Neto</span>
+            <span id="pdf-total" style="font-size:29px;font-weight:900;color:#0f2d5e;line-height:1;"></span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:44px;padding:15px 20px;background:#f8fafc;border-radius:7px;border-left:3px solid #2563eb;">
+        <p id="pdf-footer" style="font-size:11px;color:#64748b;line-height:1.7;margin:0;"></p>
+        <p id="pdf-paid-p" style="display:none;font-size:12px;font-weight:700;color:#0f172a;margin-top:5px;"></p>
+        <p style="font-size:11px;font-weight:600;color:#0f172a;margin-top:7px;">📍 Floridablanca, Santander &nbsp;|&nbsp; 📱 311 590 7997</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STORAGE ──────────────────────────────────────────────
+const LS={
+  get:(k,d)=>{try{const v=localStorage.getItem('rz4_'+k);return v?JSON.parse(v):d;}catch{return d;}},
+  set:(k,v)=>{try{localStorage.setItem('rz4_'+k,JSON.stringify(v));}catch{}}
+};
+let docs     = LS.get('docs',[]);
+let contacts = LS.get('contacts',[]);
+let equipos  = LS.get('equipos',[]);
+
+// ── STATE ────────────────────────────────────────────────
+let S={mode:'cotizacion',docType:'cotizacion',items:[{d:'',q:1,p:0}],costs:[],id:null,paidDate:null};
+let modalContactType='cliente', modalContactEditId=null;
+let modalEquipoEditId=null;
+
+// ── UTILS ────────────────────────────────────────────────
+const fmt  = n=>'$ '+Math.round(n).toLocaleString('es-CO');
+const fmtN = n=>Math.round(n).toLocaleString('es-CO');
+const uid  = ()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const $    = id=>document.getElementById(id);
+const gv   = id=>$(id)?$(id).value.trim():'';
+function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function fDate(iso){
+  if(!iso)return new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+  const[y,m,d]=iso.split('-');return new Date(+y,+m-1,+d).toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+}
+function fDateS(iso){
+  if(!iso)return '—';
+  const[y,m,d]=iso.split('-');return new Date(+y,+m-1,+d).toLocaleDateString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+
+// ── PANELS ───────────────────────────────────────────────
+const PTITLES={balance:'Balance General',editor:'Editor de Documentos',historial:'Historial',equipos:'Equipos',clientes:'Clientes',proveedores:'Proveedores','cliente-detail':'Ficha de Cliente','proveedor-detail':'Ficha de Proveedor','equipo-detail':'Hoja de Vida del Equipo'};
+const PSUBS={balance:'Resumen financiero de tu actividad',editor:'Completa los campos del documento',historial:'Todas tus cotizaciones y facturas',equipos:'Hoja de vida de equipos de cómputo',clientes:'Directorio de clientes',proveedores:'Directorio de proveedores'};
+
+function showP(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  $('panel-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const nb=$('nb-'+name);if(nb)nb.classList.add('active');
+  $('topbar-title').textContent=PTITLES[name]||name;
+  $('topbar-sub').textContent=PSUBS[name]||'';
+  if(name==='balance')renderBalance();
+  if(name==='historial')renderHistorial();
+  if(name==='equipos')renderEquipos();
+  if(name==='clientes')renderAgenda('cliente');
+  if(name==='proveedores')renderAgenda('proveedor');
+}
+
+// ── NEW DOC ──────────────────────────────────────────────
+function newDoc(type){
+  S={mode:type==='factura_directa'?'factura':'cotizacion',docType:type,items:[{d:'',q:1,p:0}],costs:[],id:null,paidDate:null};
+  $('doc-num').value='';$('doc-fecha').value=todayISO();$('cs-cliente').value='';
+  ['c-nom','c-nit','c-mail','c-tel','c-dir'].forEach(i=>$(i).value='');$('c-idt').value='NIT';
+  ['chk-iva','chk-desc','chk-dom'].forEach(i=>$(i).checked=false);
+  ['wrap-desc','wrap-dom'].forEach(i=>$(i).classList.remove('show'));
+  ['tog-iva','tog-desc','tog-dom'].forEach(i=>$(i).classList.remove('on'));
+  showP('editor');setDocMode(S.mode);renderItems();renderCosts();
+}
+
+// ── DOC MODE ─────────────────────────────────────────────
+function setDocMode(mode){
+  S.mode=mode;
+  const isFD=S.docType==='factura_directa',lk=mode==='pagada';
+  ['c-nom','c-nit','c-idt','c-mail','c-tel','c-dir','doc-num','doc-fecha','cs-cliente']
+    .forEach(id=>{if($(id))$(id).disabled=lk;});
+  ['chk-iva','chk-desc','chk-dom','val-desc','val-dom'].forEach(id=>$(id).disabled=lk);
+  if(isFD||mode==='factura'){
+    $('st1').className='st'+(mode==='factura'?' a-fac':mode==='pagada'?' done':'');$('st1').textContent='Factura';
+    $('st2').className='st'+(mode==='factura'?' a-pen':mode==='pagada'?' done':'');$('st2').textContent='Pendiente';
+    $('st3').className='st'+(mode==='pagada'?' a-pag':'');$('st3').textContent='Pagada';
+  } else {
+    $('st1').className='st'+(mode==='cotizacion'?' a-cot':' done');$('st1').textContent='Cotización';
+    $('st2').className='st'+(mode==='factura'?' a-pen':mode==='pagada'?' done':'');$('st2').textContent='Pendiente';
+    $('st3').className='st'+(mode==='pagada'?' a-pag':'');$('st3').textContent='Pagada';
+  }
+  $('doc-pfx').textContent=mode==='cotizacion'&&!isFD?'COT-':'FAC-';
+  const seal=$('doc-seal');
+  if(mode==='factura'){seal.style.display='block';seal.className='pend-seal';seal.innerHTML='<i class="fas fa-clock" style="margin-right:5px;"></i>Pendiente de Pago';}
+  else if(mode==='pagada'){seal.style.display='block';seal.className='paid-seal';seal.innerHTML='<i class="fas fa-check-circle" style="margin-right:5px;"></i>Pagada';}
+  else seal.style.display='none';
+  const ni=$('num-info');
+  if(mode!=='cotizacion'){ni.style.display='block';ni.textContent=$('doc-pfx').textContent+gv('doc-num');}
+  else ni.style.display='none';
+  $('topbar-title').textContent=mode==='cotizacion'?'Nueva Cotización':mode==='pagada'?'Factura Pagada':'Factura Pendiente';
+  renderActions();renderItems();renderCosts();
+}
+
+function renderActions(){
+  const a=$('action-area'),isFD=S.docType==='factura_directa';
+  if(S.mode==='cotizacion'){
+    a.innerHTML=`<button class="btn btn-primary" onclick="genPDF()"><i class="fas fa-file-pdf"></i> Descargar Cotización PDF</button>
+    <button class="btn btn-outline" onclick="toFactura()"><i class="fas fa-arrow-right"></i> Convertir a Factura</button>
+    <button class="btn btn-outline" onclick="openMsgModal('cotizacion')" style="border-color:#25d366;color:#15803d;"><i class="fas fa-paper-plane"></i> Enviar Mensaje al Cliente</button>`;
+  }else if(S.mode==='factura'){
+    a.innerHTML=`<button class="btn btn-warning" onclick="genPDF()"><i class="fas fa-file-pdf"></i> Descargar Factura PDF</button>
+    <button class="btn btn-success" onclick="markPaid()"><i class="fas fa-check"></i> Marcar como Pagada</button>
+    <button class="btn btn-outline" onclick="openMsgModal('factura')" style="border-color:#25d366;color:#15803d;"><i class="fas fa-paper-plane"></i> Enviar Mensaje al Cliente</button>
+    ${!isFD?'<button class="btn btn-outline btn-sm" onclick="revertCot()"><i class="fas fa-arrow-left"></i> Volver a Cotización</button>':''}`;
+  }else{
+    a.innerHTML=`<button class="btn btn-primary" onclick="genPDF()"><i class="fas fa-file-pdf"></i> Descargar PDF</button>
+    <button class="btn btn-outline" onclick="openMsgModal('pagada')" style="border-color:#25d366;color:#15803d;"><i class="fas fa-paper-plane"></i> Enviar Mensaje al Cliente</button>
+    <button class="btn btn-outline" onclick="newDoc('cotizacion')"><i class="fas fa-plus"></i> Nuevo Documento</button>`;
+  }
+}
+
+function toFactura(){if(calcDoc().sub===0){alert('Agrega al menos un ítem con valor.');return;}saveDoc();S.mode='factura';setDocMode('factura');saveDoc();}
+function markPaid(){S.paidDate=new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});setDocMode('pagada');saveDoc();}
+function revertCot(){if(!confirm('¿Volver a cotización?'))return;S.mode='cotizacion';setDocMode('cotizacion');saveDoc();}
+
+// ── ITEMS ────────────────────────────────────────────────
+function renderItems(){
+  const lk=S.mode==='pagada';
+  $('items-box').innerHTML=S.items.map((it,i)=>{
+    const sub=(it.q||1)*(it.p||0);
+    return `<div class="item-row">
+      <input type="text" value="${(it.d||'').replace(/"/g,'&quot;')}" placeholder="Descripción..." oninput="S.items[${i}].d=this.value" ${lk?'disabled':''}>
+      <input type="number" value="${it.q||1}" min="1" oninput="S.items[${i}].q=parseFloat(this.value)||1;calcR()" ${lk?'disabled':''}>
+      <input type="number" value="${it.p||''}" placeholder="0" oninput="S.items[${i}].p=parseFloat(this.value)||0;calcR()" ${lk?'disabled':''}>
+      <div class="item-sub">${fmt(sub)}</div>
+      <button class="btn-del" onclick="S.items.splice(${i},1);renderItems()" ${lk||S.items.length===1?'disabled':''}><i class="fas fa-times"></i></button>
+    </div>`;
+  }).join('');
+  $('btn-add-item').disabled=lk;calc();
+}
+function calcR(){renderItems();}
+function addItem(){S.items.push({d:'',q:1,p:0});renderItems();}
+
+// ── COSTS ────────────────────────────────────────────────
+function renderCosts(){
+  const lk=S.mode==='pagada';
+  const sups=contacts.filter(c=>c.type==='proveedor');
+  $('cost-rows').innerHTML=S.costs.map((c,i)=>`
+    <div class="cost-row">
+      <select onchange="S.costs[${i}].sid=this.value" ${lk?'disabled':''}>
+        <option value="">— Proveedor —</option>
+        ${sups.map(s=>`<option value="${s.id}" ${c.sid===s.id?'selected':''}>${s.nom}</option>`).join('')}
+      </select>
+      <input type="text" value="${c.desc||''}" placeholder="Descripción..." oninput="S.costs[${i}].desc=this.value" ${lk?'disabled':''}>
+      <input type="number" value="${c.amount||''}" placeholder="$ 0" oninput="S.costs[${i}].amount=parseFloat(this.value)||0;calc()" ${lk?'disabled':''}>
+      <button class="btn-del" onclick="S.costs.splice(${i},1);renderCosts()" ${lk?'disabled':''}><i class="fas fa-times"></i></button>
+    </div>`).join('');
+  $('btn-add-cost').disabled=lk;calc();
+}
+function addCost(){S.costs.push({sid:'',desc:'',amount:0});renderCosts();}
+
+// ── CALC ─────────────────────────────────────────────────
+function calcDoc(){
+  const sub=S.items.reduce((a,i)=>a+(i.q||1)*(i.p||0),0);
+  const hD=$('chk-desc').checked,hI=$('chk-iva').checked,hDom=$('chk-dom').checked;
+  const dp=parseFloat($('val-desc').value)||0,dv=parseFloat($('val-dom').value)||0;
+  const dA=hD?sub*dp/100:0,base=sub-dA,iva=hI?base*.19:0,dom=hDom?dv:0,total=base+iva+dom;
+  const tc=S.costs.reduce((a,c)=>a+(c.amount||0),0),profit=total-tc;
+  return{sub,dA,iva,dom,total,tc,profit};
+}
+function calc(){
+  const v=calcDoc();
+  $('row-desc').style.display=$('chk-desc').checked?'flex':'none';
+  $('row-iva').style.display=$('chk-iva').checked?'flex':'none';
+  $('row-dom').style.display=$('chk-dom').checked?'flex':'none';
+  $('res-sub').textContent=fmt(v.sub);$('res-desc').textContent='-'+fmt(v.dA);
+  $('res-iva').textContent=fmt(v.iva);$('res-dom').textContent=fmt(v.dom);$('res-total').textContent=fmt(v.total);
+  $('ev-iva').textContent=$('chk-iva').checked?fmt(v.iva):'';
+  $('ev-desc').textContent=$('chk-desc').checked&&parseFloat($('val-desc').value)?parseFloat($('val-desc').value)+'%':'';
+  $('ev-dom').textContent=$('chk-dom').checked&&parseFloat($('val-dom').value)?fmt(parseFloat($('val-dom').value)):'';
+  const ps=$('profit-sec');
+  if(v.tc>0){ps.style.display='block';$('res-cost').textContent=fmt(v.tc);$('res-profit').textContent=fmt(v.profit);}
+  else ps.style.display='none';
+  $('cost-lbl').textContent=v.tc>0?'Total costos: '+fmt(v.tc):'';
+  return v;
+}
+function toggleX(w){
+  const c=$('chk-'+w);c.checked=!c.checked;$('tog-'+w).classList.toggle('on',c.checked);
+  if(w==='desc'||w==='dom')$('wrap-'+w).classList.toggle('show',c.checked);calc();
+}
+
+// ── SAVE/LOAD DOC ─────────────────────────────────────────
+function snapDoc(){
+  const v=calc();
+  return{id:S.id||uid(),mode:S.mode,docType:S.docType||'cotizacion',
+    docNum:$('doc-pfx').textContent+gv('doc-num'),docFecha:$('doc-fecha').value||todayISO(),
+    cliente:gv('c-nom')||'Cliente',idType:gv('c-idt')||'NIT',nit:gv('c-nit'),
+    mail:gv('c-mail'),tel:gv('c-tel'),dir:gv('c-dir'),
+    items:JSON.parse(JSON.stringify(S.items)),costs:JSON.parse(JSON.stringify(S.costs)),
+    iva:$('chk-iva').checked,desc:$('chk-desc').checked,descVal:$('val-desc').value,
+    dom:$('chk-dom').checked,domVal:$('val-dom').value,
+    total:v.total,tc:v.tc,profit:v.profit,paidDate:S.paidDate||null,ts:Date.now()};
+}
+function saveDoc(){
+  const s=snapDoc();S.id=s.id;
+  const i=docs.findIndex(d=>d.id===s.id);if(i>=0)docs[i]=s;else docs.unshift(s);
+  LS.set('docs',docs);renderSbRecents();
+}
+function loadDoc(id){
+  const d=docs.find(x=>x.id===id);if(!d)return;
+  S.id=d.id;S.items=JSON.parse(JSON.stringify(d.items));
+  S.costs=JSON.parse(JSON.stringify(d.costs||[]));S.paidDate=d.paidDate||null;S.docType=d.docType||'cotizacion';
+  $('doc-num').value=d.docNum.replace(/^(COT-|FAC-)/,'');$('doc-fecha').value=d.docFecha||todayISO();
+  $('c-nom').value=d.cliente;$('c-idt').value=d.idType||'NIT';$('c-nit').value=d.nit||'';
+  $('c-mail').value=d.mail||'';$('c-tel').value=d.tel||'';$('c-dir').value=d.dir||'';$('cs-cliente').value='';
+  $('chk-iva').checked=d.iva||false;$('chk-desc').checked=d.desc||false;$('val-desc').value=d.descVal||'';
+  $('chk-dom').checked=d.dom||false;$('val-dom').value=d.domVal||'';
+  ['iva','desc','dom'].forEach(w=>{$('tog-'+w).classList.toggle('on',$('chk-'+w).checked);if(w==='desc'||w==='dom')$('wrap-'+w).classList.toggle('show',$('chk-'+w).checked);});
+  S.mode=d.mode;showP('editor');setDocMode(d.mode);renderItems();renderCosts();
+}
+function changeStatus(id,nm){
+  const d=docs.find(x=>x.id===id);if(!d)return;d.mode=nm;
+  if(nm==='pagada'&&!d.paidDate)d.paidDate=new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'long',year:'numeric'});
+  if(nm==='cotizacion'){d.paidDate=null;d.docNum='COT-'+d.docNum.replace(/^(COT-|FAC-)/,'');}
+  if(nm==='factura')d.docNum='FAC-'+d.docNum.replace(/^(COT-|FAC-)/,'');
+  LS.set('docs',docs);renderHistorial();renderSbRecents();renderBalance();
+}
+function delDoc(id){if(!confirm('¿Eliminar?'))return;docs=docs.filter(d=>d.id!==id);LS.set('docs',docs);renderHistorial();renderSbRecents();renderBalance();}
+
+// ── SIDEBAR RECENTS ───────────────────────────────────────
+function renderSbRecents(){
+  const cots=docs.filter(d=>d.mode==='cotizacion').slice(0,4);
+  const facs=docs.filter(d=>d.mode!=='cotizacion').slice(0,4);
+  const rr=d=>`<button class="sb-ri" onclick="loadDoc('${d.id}')">
+    <div class="sb-ri-num">${d.docNum}</div><div class="sb-ri-name">${d.cliente}</div>
+    <div class="sb-ri-row"><span class="sb-ri-amt">${fmt(d.total)}</span><span style="font-size:8px;color:rgba(255,255,255,.3);">${d.mode==='pagada'?'PAG':'PEN'}</span></div>
+  </button>`;
+  $('sb-cots').innerHTML=cots.length?cots.map(d=>`<button class="sb-ri" onclick="loadDoc('${d.id}')">
+    <div class="sb-ri-num">${d.docNum}</div><div class="sb-ri-name">${d.cliente}</div>
+    <div class="sb-ri-row"><span class="sb-ri-amt">${fmt(d.total)}</span></div></button>`).join('')
+    :'<p style="font-size:10px;color:rgba(255,255,255,.22);padding:2px 9px;">Sin cotizaciones</p>';
+  $('sb-facs').innerHTML=facs.length?facs.map(rr).join('')
+    :'<p style="font-size:10px;color:rgba(255,255,255,.22);padding:2px 9px;">Sin facturas</p>';
+}
+
+// ── HISTORIAL ─────────────────────────────────────────────
+function renderHistorial(){
+  const el=$('hist-body');
+  if(!docs.length){el.innerHTML='<div class="empty-state"><i class="fas fa-folder-open"></i><p>No hay documentos</p></div>';return;}
+  el.innerHTML=`<table class="dt"><thead><tr><th>N°</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Costos</th><th>Estado</th><th>Acciones</th></tr></thead>
+  <tbody>${docs.map(d=>`<tr class="clink" ondblclick="loadDoc('${d.id}')">
+    <td style="font-weight:600;font-size:12px;">${d.docNum}</td>
+    <td style="font-weight:500;">${d.cliente}</td>
+    <td style="font-size:12px;color:var(--s5);">${fDateS(d.docFecha)}</td>
+    <td style="font-weight:700;color:var(--b7);">${fmt(d.total)}</td>
+    <td style="font-size:12px;color:var(--p6);">${d.tc>0?fmt(d.tc):'—'}</td>
+    <td>${d.mode==='cotizacion'?'<span class="pill pill-blue">Cotización</span>':d.mode==='pagada'?'<span class="pill pill-green">Pagada</span>':'<span class="pill pill-amber">Pendiente</span>'}</td>
+    <td><div class="acts">
+      <button class="tag t-blue" onclick="loadDoc('${d.id}')"><i class="fas fa-pen"></i> Abrir</button>
+      ${d.mode==='cotizacion'?`<button class="tag t-amber" onclick="changeStatus('${d.id}','factura')">→ Factura</button>`:''}
+      ${d.mode==='factura'?`<button class="tag t-green" onclick="changeStatus('${d.id}','pagada')"><i class="fas fa-check"></i> Pagar</button>`:''}
+      <button class="tag t-red" onclick="delDoc('${d.id}')"><i class="fas fa-trash"></i></button>
+    </div></td></tr>`).join('')}</tbody></table>`;
+}
+
+// ── BALANCE ───────────────────────────────────────────────
+function renderBalance(){
+  const pag=docs.filter(d=>d.mode==='pagada');
+  const pen=docs.filter(d=>d.mode==='factura');
+  const cot=docs.filter(d=>d.mode==='cotizacion');
+  const tIng=pag.reduce((a,d)=>a+d.total,0);
+  const tPen=pen.reduce((a,d)=>a+d.total,0);
+  const tCosts=docs.reduce((a,d)=>a+(d.tc||0),0);
+  const ganancia=tIng-pag.reduce((a,d)=>a+(d.tc||0),0);
+  $('kpis').innerHTML=`
+    <div class="kpi"><div class="kpi-ico green"><i class="fas fa-check-circle"></i></div><div class="kpi-lbl">Cobrado</div><div class="kpi-val green">${fmt(tIng)}</div><div class="kpi-sub">${pag.length} factura(s) pagada(s)</div></div>
+    <div class="kpi"><div class="kpi-ico amber"><i class="fas fa-clock"></i></div><div class="kpi-lbl">Por Cobrar</div><div class="kpi-val amber">${fmt(tPen)}</div><div class="kpi-sub">${pen.length} pendiente(s)</div></div>
+    <div class="kpi"><div class="kpi-ico blue"><i class="fas fa-wallet"></i></div><div class="kpi-lbl">Ganancia Neta</div><div class="kpi-val blue">${fmt(ganancia)}</div><div class="kpi-sub">Cobrado menos costos</div></div>
+    <div class="kpi"><div class="kpi-ico purple"><i class="fas fa-boxes"></i></div><div class="kpi-lbl">Costos Proveedor</div><div class="kpi-val purple">${fmt(tCosts)}</div><div class="kpi-sub">Registrados en documentos</div></div>`;
+  const brow=(d,showP=false)=>`<div class="bal-row" ondblclick="loadDoc('${d.id}')">
+    <div><div class="bname">${d.cliente}</div><div class="bmeta">${d.docNum} · ${fDateS(d.docFecha)}</div></div>
+    <div style="text-align:right;"><div class="bamt">${fmt(d.total)}</div>${showP&&d.profit?`<div class="bprofit">Ganancia: ${fmt(d.profit)}</div>`:''}</div>
+  </div>`;
+  $('bal-pag').innerHTML=pag.length?pag.slice(0,6).map(d=>brow(d,true)).join(''):'<div class="empty-state" style="padding:20px;"><i class="fas fa-check-circle"></i><p>Sin facturas pagadas</p></div>';
+  $('bal-pen').innerHTML=pen.length?pen.map(d=>brow(d)).join(''):'<div class="empty-state" style="padding:20px;"><i class="fas fa-smile"></i><p>¡Sin pendientes!</p></div>';
+  $('bal-cot').innerHTML=cot.length?cot.slice(0,6).map(d=>brow(d)).join(''):'<div class="empty-state" style="padding:20px;"><i class="fas fa-file-alt"></i><p>Sin cotizaciones activas</p></div>';
+}
+
+// ── EQUIPOS ───────────────────────────────────────────────
+const EQ_ICONS={
+  'Computador de Escritorio':'fas fa-desktop','Portátil / Laptop':'fas fa-laptop',
+  'Impresora':'fas fa-print','Escáner':'fas fa-scanner-image','Multifuncional':'fas fa-print',
+  'Servidor':'fas fa-server','Monitor':'fas fa-desktop','Otro':'fas fa-microchip'
+};
+const ESTADO_COLOR={
+  'Se recibió el equipo':'var(--b6)','En diagnóstico':'var(--a6)','En reparación':'var(--a6)',
+  'En reparación con proveedor':'var(--p6)','Esperando repuesto':'var(--a6)',
+  'Listo para entrega':'var(--t6)','Programado para entrega':'var(--t6)',
+  'Entregado al cliente':'var(--g6)','Operativo':'var(--g6)',
+  'Fuera de servicio':'var(--r6)','Dado de baja':'var(--s5)','Otro':'var(--s6)'
+};
+const ESTADO_PILL={
+  'Se recibió el equipo':'pill-blue','En diagnóstico':'pill-amber','En reparación':'pill-amber',
+  'En reparación con proveedor':'pill-purple','Esperando repuesto':'pill-amber',
+  'Listo para entrega':'pill-teal','Programado para entrega':'pill-teal',
+  'Entregado al cliente':'pill-green','Operativo':'pill-green',
+  'Fuera de servicio':'pill-red','Dado de baja':'pill-gray','Otro':'pill-gray'
+};
+
+// Fotos pending (base64) for modal
+let pendingFotos=[];
+
+function renderEquipos(){
+  const el=$('equipos-grid');
+  if(!equipos.length){
+    el.innerHTML='<div style="grid-column:span 3;"><div class="empty-state"><i class="fas fa-laptop"></i><p>No hay equipos registrados.<br>Usa el botón de arriba para agregar el primero.</p></div></div>';
+    return;
+  }
+  el.innerHTML=equipos.map(eq=>{
+    const svs=eq.servicios||[];
+    const lastSv=svs[svs.length-1];
+    const ico=EQ_ICONS[eq.tipo]||'fas fa-microchip';
+    const estado=eq.estado||'Se recibió el equipo';
+    const estadoColor=ESTADO_COLOR[estado]||'var(--s6)';
+    const pillCls=ESTADO_PILL[estado]||'pill-gray';
+    const thumb=eq.fotos&&eq.fotos[0]?`<img src="${eq.fotos[0]}" style="width:100%;height:80px;object-fit:cover;border-radius:7px 7px 0 0;display:block;">`:'';
+    return `<div class="equip-card" ondblclick="showEquipoDetail('${eq.id}')">
+      ${thumb}
+      <div class="equip-card-top" style="${thumb?'border-radius:0;':''}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+          <div>
+            <div class="equip-card-type"><i class="${ico}" style="margin-right:4px;"></i>${eq.tipo}</div>
+            <div class="equip-card-name">${eq.marca} ${eq.modelo}</div>
+            <div class="equip-card-serial">S/N: ${eq.serial||'No registrado'}</div>
+          </div>
+        </div>
+        <div style="margin-top:7px;"><span class="pill ${pillCls}" style="font-size:10px;">${estado}</span></div>
+        ${eq.clienteNom?`<div style="font-size:11px;color:var(--b7);margin-top:6px;font-weight:600;"><i class="fas fa-user" style="margin-right:4px;font-size:10px;"></i>${eq.clienteNom}</div>`:''}
+        ${eq.provNom?`<div style="font-size:11px;color:var(--p6);margin-top:3px;font-weight:600;"><i class="fas fa-truck" style="margin-right:4px;font-size:10px;"></i>${eq.provNom}</div>`:''}
+      </div>
+      <div class="equip-card-bottom">
+        <span style="font-size:11px;color:var(--s5);"><i class="fas fa-history" style="margin-right:3px;"></i>${svs.length} acción(es)</span>
+        <div style="display:flex;gap:5px;">
+          <button class="tag t-teal" onclick="event.stopPropagation();showEquipoDetail('${eq.id}')"><i class="fas fa-eye"></i> Ver</button>
+          <button class="tag t-gray" onclick="event.stopPropagation();openEquipoModal('${eq.id}')"><i class="fas fa-pen"></i></button>
+          <button class="tag t-red" onclick="event.stopPropagation();delEquipo('${eq.id}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showEquipoDetail(id){
+  const eq=equipos.find(x=>x.id===id);if(!eq)return;
+  const ico=EQ_ICONS[eq.tipo]||'fas fa-microchip';
+  const svs=eq.servicios||[];
+  const estado=eq.estado||'Sin estado';
+  const estadoColor=ESTADO_COLOR[estado]||'var(--s6)';
+  const pillCls=ESTADO_PILL[estado]||'pill-gray';
+
+  // Photos gallery
+  const fotos=eq.fotos||[];
+  const fotosHTML=fotos.length?`
+    <div style="margin-top:10px;">
+      <div style="font-size:10px;font-weight:700;color:var(--s5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Fotos del Equipo</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${fotos.map((f,fi)=>`<div style="position:relative;">
+          <img src="${f}" style="width:90px;height:70px;object-fit:cover;border-radius:6px;border:1px solid var(--s2);cursor:pointer;" onclick="viewPhoto('${eq.id}',${fi})">
+          <button onclick="delFoto('${eq.id}',${fi})" style="position:absolute;top:2px;right:2px;background:rgba(220,38,38,.85);border:none;color:#fff;border-radius:3px;padding:1px 4px;cursor:pointer;font-size:10px;">×</button>
+        </div>`).join('')}
+        <label style="width:90px;height:70px;border:1px dashed var(--s3);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--s4);font-size:10px;gap:3px;">
+          <i class="fas fa-plus"></i>Agregar
+          <input type="file" accept="image/*" multiple style="display:none;" onchange="addFotosToEquipo('${eq.id}',this)">
+        </label>
+      </div>
+    </div>`:'<label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--t6);cursor:pointer;margin-top:8px;"><i class="fas fa-camera"></i>Agregar foto<input type="file" accept="image/*" multiple style="display:none;" onchange="addFotosToEquipo(\''+eq.id+'\',this)"></label>';
+
+  $('equipo-detail-content').innerHTML=`
+    <div class="det-hdr">
+      <div style="flex:1;">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+          <div style="width:36px;height:36px;background:var(--t0);border:1px solid var(--t1);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--t6);flex-shrink:0;"><i class="${ico}"></i></div>
+          <div>
+            <div class="det-name">${eq.marca} ${eq.modelo}</div>
+            <div style="font-size:12px;color:var(--s5);margin-top:1px;">${eq.tipo}</div>
+          </div>
+          <span class="pill ${pillCls}" style="font-size:11px;">${estado}</span>
+        </div>
+        <div class="det-meta">
+          <b>S/N:</b> ${eq.serial||'No registrado'}
+          ${eq.clienteNom?` &nbsp;·&nbsp; <b>Cliente:</b> <span style="color:var(--b7);">${eq.clienteNom}</span>`:''}
+          ${eq.provNom?` &nbsp;·&nbsp; <b>Con proveedor:</b> <span style="color:var(--p6);">${eq.provNom}</span>`:''}
+          ${eq.fecha?` &nbsp;·&nbsp; <b>Recibido:</b> ${fDate(eq.fecha)}`:''}
+          ${eq.fechaSalida?` &nbsp;·&nbsp; <b>Salida:</b> ${fDate(eq.fechaSalida)}`:''}
+        </div>
+        ${eq.obs?`<div style="margin-top:7px;font-size:12px;color:var(--s6);background:var(--s0);padding:8px 10px;border-radius:5px;">${eq.obs}</div>`:''}
+        ${fotosHTML}
+      </div>
+      <div style="display:flex;gap:7px;flex-shrink:0;align-self:flex-start;">
+        <button class="btn btn-primary btn-sm" style="width:auto;" onclick="openServicioModal('${eq.id}')"><i class="fas fa-plus"></i> Registrar Acción</button>
+        <button class="btn btn-outline btn-sm" style="width:auto;border-color:#25d366;color:#15803d;" onclick="openMsgModal('equipo_recibido','${eq.id}')"><i class="fas fa-paper-plane"></i> Mensaje</button>
+        <button class="btn btn-outline btn-sm" style="width:auto;" onclick="openEquipoModal('${eq.id}')"><i class="fas fa-pen"></i> Editar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">
+        <span class="card-ttl"><i class="fas fa-history" style="color:var(--t6);"></i>Historial de Acciones (${svs.length})</span>
+      </div>
+      <div class="card-body">
+        ${svs.length?svs.slice().reverse().map(sv=>{
+          const relDoc=sv.docId?docs.find(d=>d.id===sv.docId):null;
+          const svPill=ESTADO_PILL[sv.estado]||'pill-gray';
+          return `<div class="serv-item">
+            <div class="serv-item-top">
+              <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px;">
+                  <span class="pill ${svPill}" style="font-size:10px;">${sv.estado||sv.tipo}</span>
+                  <span style="font-size:11px;color:var(--s5);">${fDate(sv.fecha)}${sv.tecnico?' · '+sv.tecnico:''}</span>
+                  ${sv.provNom?`<span style="font-size:11px;color:var(--p6);font-weight:600;"><i class="fas fa-truck" style="margin-right:3px;font-size:9px;"></i>${sv.provNom}</span>`:''}
+                </div>
+                <div class="serv-desc">${sv.desc}</div>
+              </div>
+            </div>
+            <div class="serv-links">
+              ${relDoc?`<button class="tag t-blue" onclick="loadDoc('${relDoc.id}')"><i class="fas fa-file-invoice"></i> ${relDoc.docNum} — ${relDoc.cliente}</button>`:''}
+            </div>
+          </div>`;
+        }).join('')
+        :'<div class="empty-state" style="padding:24px;"><i class="fas fa-history"></i><p>Sin acciones registradas todavía</p></div>'}
+      </div>
+    </div>`;
+  showP('equipo-detail');
+  $('topbar-title').textContent=eq.marca+' '+eq.modelo;
+  $('topbar-sub').textContent=eq.tipo+(eq.serial?' · S/N: '+eq.serial:'');
+}
+
+function addFotosToEquipo(eqId, input){
+  const eq=equipos.find(x=>x.id===eqId);if(!eq)return;
+  if(!eq.fotos)eq.fotos=[];
+  const files=Array.from(input.files);
+  let loaded=0;
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=e=>{eq.fotos.push(e.target.result);loaded++;if(loaded===files.length){LS.set('equipos',equipos);showEquipoDetail(eqId);}};
+    reader.readAsDataURL(file);
+  });
+}
+function delFoto(eqId,fi){
+  const eq=equipos.find(x=>x.id===eqId);if(!eq||!eq.fotos)return;
+  eq.fotos.splice(fi,1);LS.set('equipos',equipos);showEquipoDetail(eqId);
+}
+function viewPhoto(eqId,fi){
+  const eq=equipos.find(x=>x.id===eqId);if(!eq||!eq.fotos[fi])return;
+  const w=window.open();w.document.write(`<img src="${eq.fotos[fi]}" style="max-width:100%;max-height:100vh;">`);
+}
+
+function openEquipoModal(editId=null){
+  modalEquipoEditId=editId;pendingFotos=[];
+  $('equipo-modal-title').textContent=editId?'Editar Equipo':'Nuevo Equipo';
+  const eq=editId?equipos.find(x=>x.id===editId):{};
+  $('eq-tipo').value=eq.tipo||'';$('eq-marca').value=eq.marca||'';$('eq-modelo').value=eq.modelo||'';
+  $('eq-serial').value=eq.serial||'';
+  $('eq-fecha').value=eq.fecha||todayISO();
+  $('eq-fecha-salida').value=eq.fechaSalida||'';
+  $('eq-cliente-search').value=eq.clienteNom||'';$('eq-cliente-nom').value=eq.clienteNom||'';
+  $('eq-prov-search').value=eq.provNom||'';$('eq-prov-nom').value=eq.provNom||'';
+  $('eq-obs').value=eq.obs||'';
+  $('eq-fotos').value='';
+  $('eq-fotos-preview').innerHTML='';
+  // show existing photos count
+  const existingEl=$('eq-fotos-existing');
+  const fCount=(eq.fotos||[]).length;
+  existingEl.innerHTML=fCount?`<span style="font-size:11px;color:var(--s5);"><i class="fas fa-images" style="margin-right:4px;"></i>${fCount} foto(s) ya guardada(s)</span>`:'';
+  // file preview
+  $('eq-fotos').onchange=function(){
+    pendingFotos=[];$('eq-fotos-preview').innerHTML='';
+    Array.from(this.files).forEach(f=>{
+      const reader=new FileReader();
+      reader.onload=e=>{
+        pendingFotos.push(e.target.result);
+        $('eq-fotos-preview').innerHTML+=`<img src="${e.target.result}" style="width:60px;height:50px;object-fit:cover;border-radius:5px;border:1px solid var(--s2);">`;
+      };reader.readAsDataURL(f);
+    });
+  };
+  $('equipo-modal').classList.add('open');
+}
+
+function saveEquipo(){
+  const tipo=gv('eq-tipo'),marca=gv('eq-marca'),modelo=gv('eq-modelo');
+  if(!tipo||!marca||!modelo){alert('Tipo, marca y modelo son obligatorios.');return;}
+  const data={tipo,marca,modelo,serial:gv('eq-serial'),
+    fecha:gv('eq-fecha'),fechaSalida:gv('eq-fecha-salida'),
+    clienteNom:$('eq-cliente-nom').value||gv('eq-cliente-search'),
+    provNom:$('eq-prov-nom').value||gv('eq-prov-search'),
+    obs:gv('eq-obs')};
+  if(modalEquipoEditId){
+    const i=equipos.findIndex(x=>x.id===modalEquipoEditId);
+    if(i>=0){
+      const existing=equipos[i].fotos||[];
+      equipos[i]={...equipos[i],...data,fotos:[...existing,...pendingFotos]};
+    }
+  } else {
+    equipos.push({id:uid(),servicios:[],fotos:[...pendingFotos],estado:'Se recibió el equipo',...data});
+  }
+  LS.set('equipos',equipos);closeModal('equipo-modal');renderEquipos();
+}
+function delEquipo(id){if(!confirm('¿Eliminar este equipo y todo su historial?'))return;equipos=equipos.filter(e=>e.id!==id);LS.set('equipos',equipos);renderEquipos();}
+
+function onEstadoChange(val){
+  $('sv-prov-wrap').style.display=val==='En reparación con proveedor'?'block':'none';
+}
+
+function openServicioModal(equipoId){
+  $('sv-equipo-id').value=equipoId;
+  $('sv-fecha').value=todayISO();
+  $('sv-estado').value='En diagnóstico';
+  $('sv-tipo').value='Diagnóstico';
+  $('sv-desc').value='';$('sv-tecnico').value='';
+  $('sv-prov-search').value='';$('sv-prov-nom').value='';
+  $('sv-prov-wrap').style.display='none';
+  const sel=$('sv-doc');
+  sel.innerHTML='<option value="">— Sin documento —</option>'+
+    docs.map(d=>`<option value="${d.id}">${d.docNum} — ${d.cliente}</option>`).join('');
+  $('servicio-modal').classList.add('open');
+  setTimeout(()=>$('sv-desc').focus(),50);
+}
+
+function saveServicio(){
+  const desc=gv('sv-desc');if(!desc){alert('La descripción es obligatoria.');return;}
+  const eqId=$('sv-equipo-id').value;
+  const i=equipos.findIndex(x=>x.id===eqId);if(i<0)return;
+  if(!equipos[i].servicios)equipos[i].servicios=[];
+  const nuevoEstado=$('sv-estado').value;
+  const provNom=$('sv-prov-nom').value||gv('sv-prov-search');
+  equipos[i].servicios.push({
+    id:uid(),fecha:gv('sv-fecha'),estado:nuevoEstado,tipo:gv('sv-tipo'),desc,
+    tecnico:gv('sv-tecnico'),provNom:nuevoEstado==='En reparación con proveedor'?provNom:'',
+    docId:$('sv-doc').value||null
+  });
+  // Update equipo current estado
+  equipos[i].estado=nuevoEstado;
+  if(nuevoEstado==='En reparación con proveedor'&&provNom) equipos[i].provNom=provNom;
+  if(nuevoEstado==='Entregado al cliente'&&!equipos[i].fechaSalida) equipos[i].fechaSalida=gv('sv-fecha');
+  LS.set('equipos',equipos);closeModal('servicio-modal');showEquipoDetail(eqId);
+}
+
+// ── CONTACTS ──────────────────────────────────────────────
+function openContactModal(type,editId=null){
+  modalContactType=type;modalContactEditId=editId;
+  $('contact-modal-title').textContent=editId?(type==='cliente'?'Editar Cliente':'Editar Proveedor'):(type==='cliente'?'Nuevo Cliente':'Nuevo Proveedor');
+  const c=editId?contacts.find(x=>x.id===editId):{};
+  $('m-nom').value=c.nom||'';$('m-idt').value=c.idType||'NIT';$('m-nit').value=c.nit||'';
+  $('m-mail').value=c.mail||'';$('m-tel').value=c.tel||'';$('m-dir').value=c.dir||'';$('m-notas').value=c.notas||'';
+  $('contact-modal').classList.add('open');setTimeout(()=>$('m-nom').focus(),50);
+}
+function closeModal(id){$(id).classList.remove('open');}
+function saveContact(){
+  const nom=$('m-nom').value.trim();if(!nom){alert('El nombre es obligatorio.');return;}
+  const data={nom,idType:$('m-idt').value,nit:$('m-nit').value.trim(),mail:$('m-mail').value.trim(),
+    tel:$('m-tel').value.trim(),dir:$('m-dir').value.trim(),notas:$('m-notas').value.trim(),type:modalContactType};
+  if(modalContactEditId){const i=contacts.findIndex(x=>x.id===modalContactEditId);if(i>=0)contacts[i]={...contacts[i],...data};}
+  else contacts.push({id:uid(),...data});
+  LS.set('contacts',contacts);closeModal('contact-modal');renderAgenda(modalContactType);
+}
+function delContact(id){if(!confirm('¿Eliminar?'))return;contacts=contacts.filter(c=>c.id!==id);LS.set('contacts',contacts);renderAgenda('cliente');renderAgenda('proveedor');}
+
+function renderAgenda(type){
+  const list=contacts.filter(c=>c.type===type);
+  const bodyId=type==='cliente'?'clientes-body':'proveedores-body';
+  const el=$(bodyId);if(!el)return;
+  if(!list.length){el.innerHTML=`<div class="empty-state"><i class="fas fa-${type==='cliente'?'users':'truck'}"></i><p>No hay ${type==='cliente'?'clientes':'proveedores'}.</p></div>`;return;}
+  el.innerHTML=`<table class="dt"><thead><tr><th>Nombre</th><th>Identificación</th><th>Correo</th><th>Teléfono</th><th>Acciones</th></tr></thead>
+  <tbody>${list.map(c=>`<tr class="clink" onclick="showContactDetail('${c.id}','${type}')">
+    <td style="font-weight:600;">${c.nom}</td>
+    <td style="font-size:12px;color:var(--s6);">${c.idType||'NIT'}: ${c.nit||'—'}</td>
+    <td style="font-size:12px;color:var(--s6);">${c.mail||'—'}</td>
+    <td style="font-size:12px;color:var(--s6);">${c.tel||'—'}</td>
+    <td><div class="acts">
+      <button class="tag t-blue" onclick="event.stopPropagation();useContact('${c.id}','${type}')"><i class="fas fa-file-invoice"></i> Usar</button>
+      <button class="tag t-gray" onclick="event.stopPropagation();openContactModal('${type}','${c.id}')"><i class="fas fa-pen"></i></button>
+      <button class="tag t-red" onclick="event.stopPropagation();delContact('${c.id}')"><i class="fas fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('')}</tbody></table>`;
+}
+
+function showContactDetail(id,type){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  if(type==='cliente'){
+    const myDocs=docs.filter(d=>d.cliente===c.nom);
+    const totalF=myDocs.filter(d=>d.mode!=='cotizacion').reduce((a,d)=>a+d.total,0);
+    const pagado=myDocs.filter(d=>d.mode==='pagada').reduce((a,d)=>a+d.total,0);
+    const myEquipos=equipos.filter(e=>e.clienteNom===c.nom);
+    $('cliente-detail').innerHTML=`
+      <div class="det-hdr">
+        <div>
+          <div class="det-name">${c.nom}</div>
+          <div class="det-meta">${c.idType||'NIT'}: ${c.nit||'—'} · ${c.mail||'Sin correo'} · ${c.tel||'Sin teléfono'}${c.dir?'<br>'+c.dir:''}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px;color:var(--s5);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;">Total Facturado</div>
+          <div class="det-stat-val" style="color:var(--b7);">${fmt(totalF)}</div>
+          <div style="font-size:11px;color:var(--g6);margin-top:3px;">Pagado: ${fmt(pagado)}</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="card">
+          <div class="card-hdr"><span class="card-ttl"><i class="fas fa-file-invoice" style="color:var(--b6);"></i>Documentos</span></div>
+          ${myDocs.length?`<table class="dt"><thead><tr><th>N°</th><th>Fecha</th><th>Total</th><th>Estado</th></tr></thead>
+          <tbody>${myDocs.map(d=>`<tr class="clink" ondblclick="loadDoc('${d.id}')">
+            <td style="font-weight:600;font-size:12px;">${d.docNum}</td>
+            <td style="font-size:11px;color:var(--s5);">${fDateS(d.docFecha)}</td>
+            <td style="font-weight:700;color:var(--b7);">${fmt(d.total)}</td>
+            <td>${d.mode==='cotizacion'?'<span class="pill pill-blue">Cot.</span>':d.mode==='pagada'?'<span class="pill pill-green">Pag.</span>':'<span class="pill pill-amber">Pen.</span>'}</td>
+          </tr>`).join('')}</tbody></table>`
+          :'<div class="empty-state" style="padding:20px;"><i class="fas fa-folder-open"></i><p>Sin documentos</p></div>'}
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-ttl"><i class="fas fa-laptop" style="color:var(--t6);"></i>Equipos del Cliente (${myEquipos.length})</span></div>
+          ${myEquipos.length?`<table class="dt"><thead><tr><th>Equipo</th><th>Serial</th><th>Estado</th></tr></thead>
+          <tbody>${myEquipos.map(e=>`<tr class="clink" ondblclick="showEquipoDetail('${e.id}')">
+            <td style="font-weight:600;font-size:12px;">${e.marca} ${e.modelo}</td>
+            <td style="font-size:11px;color:var(--s5);font-family:monospace;">${e.serial||'—'}</td>
+            <td><span class="pill ${ESTADO_PILL[e.estado]||'pill-gray'}">${e.estado||'Sin estado'}</span></td>
+          </tr>`).join('')}</tbody></table>`
+          :'<div class="empty-state" style="padding:20px;"><i class="fas fa-laptop"></i><p>Sin equipos registrados</p></div>'}
+        </div>
+      </div>`;
+    showP('cliente-detail');$('topbar-title').textContent=c.nom;$('topbar-sub').textContent='Ficha de cliente';
+  } else {
+    // PROVEEDOR — muestra costos asignados en documentos
+    const costsInDocs=[];
+    docs.forEach(d=>{
+      (d.costs||[]).forEach(cost=>{
+        const sup=contacts.find(x=>x.id===cost.sid);
+        if(sup&&sup.nom===c.nom){
+          costsInDocs.push({...cost,docNum:d.docNum,docId:d.id,cliente:d.cliente,docFecha:d.docFecha,docMode:d.mode});
+        }
+      });
+    });
+    const totalPagado=costsInDocs.reduce((a,c)=>a+(c.amount||0),0);
+    $('proveedor-detail').innerHTML=`
+      <div class="det-hdr">
+        <div>
+          <div class="det-name">${c.nom}</div>
+          <div class="det-meta">${c.idType||'NIT'}: ${c.nit||'—'} · ${c.mail||'Sin correo'} · ${c.tel||'Sin teléfono'}${c.dir?'<br>'+c.dir:''}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:10px;color:var(--s5);margin-bottom:3px;text-transform:uppercase;letter-spacing:.5px;">Total en Costos</div>
+          <div class="det-stat-val" style="color:var(--p6);">${fmt(totalPagado)}</div>
+          <div style="font-size:11px;color:var(--s4);margin-top:3px;">${costsInDocs.length} asignación(es)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-ttl"><i class="fas fa-receipt" style="color:var(--p6);"></i>Costos Asignados a Documentos</span></div>
+        ${costsInDocs.length?`<table class="dt"><thead><tr><th>Descripción</th><th>Valor</th><th>Documento</th><th>Cliente Final</th><th>Fecha</th><th>Estado Doc.</th></tr></thead>
+        <tbody>${costsInDocs.map(cost=>`<tr class="clink" ondblclick="loadDoc('${cost.docId}')">
+          <td style="font-weight:500;">${cost.desc||'Costo de proveedor'}</td>
+          <td style="font-weight:700;color:var(--p6);">${fmt(cost.amount||0)}</td>
+          <td><button class="tag t-blue" onclick="loadDoc('${cost.docId}')">${cost.docNum}</button></td>
+          <td style="font-size:12px;">${cost.cliente}</td>
+          <td style="font-size:11px;color:var(--s5);">${fDateS(cost.docFecha)}</td>
+          <td>${cost.docMode==='pagada'?'<span class="pill pill-green">Pagada</span>':cost.docMode==='factura'?'<span class="pill pill-amber">Pendiente</span>':'<span class="pill pill-blue">Cotización</span>'}</td>
+        </tr>`).join('')}</tbody></table>`
+        :'<div class="empty-state" style="padding:24px;"><i class="fas fa-receipt"></i><p>Este proveedor no tiene costos asignados en ningún documento todavía.</p></div>'}
+      </div>`;
+    showP('proveedor-detail');$('topbar-title').textContent=c.nom;$('topbar-sub').textContent='Ficha de proveedor';
+  }
+}
+
+function useContact(id,type){
+  const c=contacts.find(x=>x.id===id);if(!c)return;
+  $('c-nom').value=c.nom;$('c-idt').value=c.idType||'NIT';$('c-nit').value=c.nit||'';
+  $('c-mail').value=c.mail||'';$('c-tel').value=c.tel||'';$('c-dir').value=c.dir||'';$('cs-cliente').value='';
+  showP('editor');
+}
+
+// ── DROPDOWNS ─────────────────────────────────────────────
+function filterC(q,type,suffix=''){
+  const list=contacts.filter(c=>c.type===type);
+  const dropId='drop-'+type+(suffix?'-'+suffix:'');
+  const dd=$(dropId);if(!dd)return;
+  const ql=q.toLowerCase().trim();
+  const fl=ql?list.filter(c=>c.nom.toLowerCase().includes(ql)||(c.nit&&c.nit.includes(ql))):list;
+  if(!fl.length){dd.innerHTML=`<div class="cs-empty">Sin resultados</div><div class="cs-add" onclick="openContactModal('${type}')"><i class="fas fa-plus"></i> Agregar ${type}</div>`;return;}
+  dd.innerHTML=fl.map(c=>{
+    const nom=c.nom.replace(/'/g,"\\'");
+    let fn;
+    if(suffix==='eq') fn=`selectEquipoCliente('${c.id}','${nom}')`;
+    else if(suffix==='eq-prov') fn=`selectEquipoProv('${c.id}','${nom}')`;
+    else if(suffix==='sv-prov') fn=`selectSvProv('${c.id}','${nom}')`;
+    else fn=`useContact('${c.id}','${type}')`;
+    return `<div class="cs-opt" onclick="${fn}">
+      <div class="cs-opt-name">${c.nom}</div>
+      <div class="cs-opt-sub">${c.idType||'NIT'}: ${c.nit||'—'}${c.mail?' · '+c.mail:''}</div>
+    </div>`;
+  }).join('')+`<div class="cs-add" onclick="openContactModal('${type}')"><i class="fas fa-plus"></i> Agregar nuevo</div>`;
+}
+function openDrop(type,suffix=''){
+  let inputId;
+  if(suffix==='eq') inputId='eq-cliente-search';
+  else if(suffix==='eq-prov') inputId='eq-prov-search';
+  else if(suffix==='sv-prov') inputId='sv-prov-search';
+  else inputId='cs-'+type;
+  filterC($(inputId)?$(inputId).value:'',type,suffix);
+  $('drop-'+type+(suffix?'-'+suffix:'')).classList.add('open');
+}
+function closeDrop(type,suffix=''){$('drop-'+type+(suffix?'-'+suffix:'')).classList.remove('open');}
+function selectEquipoCliente(id,nom){$('eq-cliente-nom').value=nom;$('eq-cliente-search').value=nom;closeDrop('cliente','eq');}
+function selectEquipoProv(id,nom){$('eq-prov-nom').value=nom;$('eq-prov-search').value=nom;closeDrop('proveedor','eq-prov');}
+function selectSvProv(id,nom){$('sv-prov-nom').value=nom;$('sv-prov-search').value=nom;closeDrop('proveedor','sv-prov');}
+
+// ── PDF ───────────────────────────────────────────────────
+function genPDF(){
+  const v=calc(),isF=S.mode!=='cotizacion',isPaid=S.mode==='pagada',isPend=S.mode==='factura';
+  const idType=gv('c-idt')||'NIT',pfx=$('doc-pfx').textContent,cliente=gv('c-nom')||'Cliente';
+  $('pdf-type').textContent=isF?'FACTURA':'COTIZACIÓN';
+  $('pdf-num').textContent='N° '+pfx+gv('doc-num');
+  $('pdf-date').textContent=fDate($('doc-fecha').value);
+  const badge=$('pdf-badge');
+  if(isPaid){badge.style.display='inline-block';badge.textContent='PAGADA';badge.style.background='#dcfce7';badge.style.color='#16a34a';badge.style.border='1px solid #86efac';}
+  else if(isPend){badge.style.display='inline-block';badge.textContent='PENDIENTE DE PAGO';badge.style.background='#fef3c7';badge.style.color='#d97706';badge.style.border='1px solid #fcd34d';}
+  else badge.style.display='none';
+  const sf=(id,val)=>{const el=$(id);el.textContent=val;el.style.display=val?'block':'none';};
+  $('pdf-cliente').textContent=cliente;
+  sf('pdf-nit',gv('c-nit')?idType+': '+gv('c-nit'):'');
+  sf('pdf-mail',gv('c-mail'));sf('pdf-tel',gv('c-tel'));sf('pdf-dir',gv('c-dir'));
+  $('pdf-items').innerHTML=S.items.map(it=>{const sub=(it.q||1)*(it.p||0);return `<tr style="border-bottom:1px solid #f1f5f9;">
+    <td style="padding:11px 13px;font-size:13px;font-weight:500;color:#334155;">${it.d||'Servicio RZ'}</td>
+    <td style="padding:11px 13px;text-align:right;font-size:12px;color:#64748b;">${it.q||1}</td>
+    <td style="padding:11px 13px;text-align:right;font-size:12px;color:#64748b;">$ ${fmtN(it.p||0)}</td>
+    <td style="padding:11px 13px;text-align:right;font-weight:700;font-size:13px;">$ ${fmtN(sub)}</td></tr>`;}).join('');
+  $('pdf-sub').textContent='$ '+fmtN(v.sub);
+  let rows='';
+  if(v.dA>0)rows+=`<div style="display:flex;justify-content:space-between;font-size:13px;color:#64748b;padding:5px 0;"><span>Descuento:</span><span style="font-weight:600;color:#dc2626;">-$ ${fmtN(v.dA)}</span></div>`;
+  if(v.iva>0)rows+=`<div style="display:flex;justify-content:space-between;font-size:13px;color:#64748b;padding:5px 0;"><span>IVA (19%):</span><span style="font-weight:600;">$ ${fmtN(v.iva)}</span></div>`;
+  if(v.dom>0)rows+=`<div style="display:flex;justify-content:space-between;font-size:13px;color:#64748b;padding:5px 0;"><span>Domicilio:</span><span style="font-weight:600;">$ ${fmtN(v.dom)}</span></div>`;
+  $('pdf-extras').innerHTML=rows;$('pdf-total').textContent='$ '+fmtN(v.total);
+  const note=$('pdf-footer'),paid=$('pdf-paid-p');
+  if(isPaid){note.textContent='Este documento es un soporte comercial de venta emitido por RZ Systems. No es una factura electrónica de venta ni constituye soporte fiscal ante la DIAN.';paid.style.display='none';}
+  else if(isF){note.textContent='Este documento es un soporte comercial de venta emitido por RZ Systems. No es una factura electrónica de venta ni constituye soporte fiscal ante la DIAN.';paid.style.display='none';}
+  else{note.textContent='Esta cotización es informativa y tiene una validez de 15 días a partir de la fecha de emisión.';paid.style.display='none';}
+  saveDoc();
+  const fn=(isPaid?'RZ_Pagada':isF?'RZ_Factura':'RZ_Cotizacion')+'_'+cliente.replace(/\s+/g,'_')+'.pdf';
+  html2pdf().set({margin:0,filename:fn,html2canvas:{scale:3},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from($('pdf-doc')).save();
+}
+
+// ── LOGIN ────────────────────────────────────────────────
+const PASS_KEY='rz4_pass';
+function initLogin(){
+  const stored=localStorage.getItem(PASS_KEY);
+  if(!stored){
+    $('login-setup').style.display='block';
+    $('login-form').style.display='none';
+  } else {
+    $('login-setup').style.display='none';
+    $('login-form').style.display='block';
+    setTimeout(()=>$('login-pass').focus(),100);
+  }
+}
+function hashPass(p){
+  // simple hash for localStorage storage
+  let h=0;for(let i=0;i<p.length;i++){h=((h<<5)-h)+p.charCodeAt(i);h|=0;}return h.toString(36);
+}
+function setupPassword(){
+  const p1=$('setup-pass1').value, p2=$('setup-pass2').value;
+  const err=$('setup-err');
+  if(p1.length<4){err.textContent='La contraseña debe tener al menos 4 caracteres.';return;}
+  if(p1!==p2){err.textContent='Las contraseñas no coinciden.';return;}
+  localStorage.setItem(PASS_KEY,hashPass(p1));
+  unlockApp();
+}
+function doLogin(){
+  const p=$('login-pass').value;
+  const stored=localStorage.getItem(PASS_KEY);
+  const err=$('login-err');
+  if(hashPass(p)===stored){unlockApp();}
+  else{err.textContent='Contraseña incorrecta. Intenta de nuevo.';$('login-pass').value='';$('login-pass').focus();}
+}
+function unlockApp(){
+  $('login-screen').style.display='none';
+  $('doc-fecha').value=todayISO();
+  renderItems();renderCosts();renderActions();renderSbRecents();renderBalance();
+}
+function lockApp(){
+  $('login-pass').value='';$('login-err').textContent='';
+  $('login-screen').style.display='flex';
+  setTimeout(()=>$('login-pass').focus(),100);
+}
+function changePassword(){
+  const np=prompt('Nueva contraseña (mínimo 4 caracteres):');
+  if(!np)return;
+  if(np.length<4){alert('Mínimo 4 caracteres.');return;}
+  const confirm=prompt('Confirma la nueva contraseña:');
+  if(np!==confirm){alert('Las contraseñas no coinciden.');return;}
+  localStorage.setItem(PASS_KEY,hashPass(np));
+  alert('Contraseña actualizada correctamente.');
+}
+
+// ── MESSAGING ────────────────────────────────────────────
+let msgContext={}; // {docId, equipoId, type, channel}
+
+const MSG_TEMPLATES={
+  cotizacion:[
+    {key:'cot_enviada',title:'Cotización enviada',text:(c)=>`Hola ${c.nombre},\n\nGracias por contactarnos. Adjuntamos la cotización *${c.docNum}* por un valor de *${c.total}*.\n\nEsta cotización tiene validez de 15 días. Quedamos atentos a cualquier pregunta.\n\n*RZ Systems*\n📱 311 590 7997`},
+    {key:'cot_seguimiento',title:'Seguimiento de cotización',text:(c)=>`Hola ${c.nombre},\n\nQueremos hacer seguimiento a la cotización *${c.docNum}* que enviamos anteriormente.\n\n¿Tiene alguna duda o desea proceder con el servicio? Estamos a su disposición.\n\n*RZ Systems*\n📱 311 590 7997`},
+  ],
+  factura:[
+    {key:'fac_enviada',title:'Factura generada',text:(c)=>`Hola ${c.nombre},\n\nAdjuntamos la factura *${c.docNum}* correspondiente al servicio prestado, por un valor de *${c.total}*.\n\nQuedamos atentos para cualquier consulta.\n\n*RZ Systems*\n📱 311 590 7997`},
+    {key:'fac_cobro',title:'Recordatorio de pago',text:(c)=>`Hola ${c.nombre},\n\nLe recordamos que la factura *${c.docNum}* por valor de *${c.total}* se encuentra pendiente de pago.\n\nAgradecemos su pronto pago. Para cualquier consulta estamos disponibles.\n\n*RZ Systems*\n📱 311 590 7997`},
+    {key:'fac_vencimiento',title:'Factura próxima a vencer',text:(c)=>`Hola ${c.nombre},\n\nLe informamos que la factura *${c.docNum}* por valor de *${c.total}* está próxima a su fecha de vencimiento.\n\nPor favor realice el pago a la brevedad posible.\n\n*RZ Systems*\n📱 311 590 7997`},
+  ],
+  pagada:[
+    {key:'pago_recibido',title:'Pago recibido — Gracias',text:(c)=>`Hola ${c.nombre},\n\nConfirmamos la recepción de su pago correspondiente a la factura *${c.docNum}* por valor de *${c.total}*.\n\nGracias por su confianza. Ha sido un placer servirle.\n\n*RZ Systems*\n📱 311 590 7997`},
+  ],
+  equipo_recibido:[
+    {key:'eq_recibido',title:'Equipo recibido',text:(c)=>`Hola ${c.nombre},\n\nLe informamos que hemos recibido su equipo *${c.equipo}*.\n\nProcederemos con el diagnóstico y le notificaremos los resultados a la brevedad.\n\n*RZ Systems*\n📱 311 590 7997`},
+  ],
+  equipo_diagnostico:[
+    {key:'eq_diag',title:'Diagnóstico en proceso',text:(c)=>`Hola ${c.nombre},\n\nEstamos realizando el diagnóstico de su equipo *${c.equipo}*.\n\nEn breve le informaremos los resultados y el presupuesto de reparación si aplica.\n\n*RZ Systems*\n📱 311 590 7997`},
+    {key:'eq_diag_resultado',title:'Resultado del diagnóstico',text:(c)=>`Hola ${c.nombre},\n\nTerminamos el diagnóstico de su equipo *${c.equipo}*.\n\n${c.nota?'*Resultado:* '+c.nota+'\n\n':''}Quedamos atentos para que nos indique cómo desea proceder.\n\n*RZ Systems*\n📱 311 590 7997`},
+  ],
+  equipo_reparacion:[
+    {key:'eq_rep',title:'Equipo en reparación',text:(c)=>`Hola ${c.nombre},\n\nSu equipo *${c.equipo}* se encuentra actualmente en proceso de reparación.\n\nLe avisaremos tan pronto esté listo.\n\n*RZ Systems*\n📱 311 590 7997`},
+  ],
+  equipo_listo:[
+    {key:'eq_listo',title:'Equipo listo para entrega',text:(c)=>`Hola ${c.nombre},\n\nNos complace informarle que su equipo *${c.equipo}* ya está listo y disponible para ser entregado.\n\nPor favor coordine con nosotros la fecha y hora de entrega.\n\n*RZ Systems*\n📱 311 590 7997`},
+  ],
+  equipo_entregado:[
+    {key:'eq_entregado',title:'Equipo entregado',text:(c)=>`Hola ${c.nombre},\n\nConfirmamos la entrega de su equipo *${c.equipo}*.\n\nGracias por confiar en RZ Systems. Cualquier inconveniente, estamos a su servicio.\n\n*RZ Systems*\n📱 311 590 7997`},
+  ],
+};
+
+let selectedMsgChannel='wa';
+let selectedTplKey=null;
+
+function openMsgModal(context, equipoId=null){
+  const isEquipo=!!equipoId;
+  let nombre='',tel='',mail='',docNum='',total='',equipo='',nota='',templates=[];
+
+  if(isEquipo){
+    const eq=equipos.find(x=>x.id===equipoId);
+    if(!eq)return;
+    const c=eq.clienteNom?contacts.find(x=>x.nom===eq.clienteNom):null;
+    nombre=eq.clienteNom||'Cliente';
+    tel=c?.tel||'';mail=c?.mail||'';
+    equipo=eq.marca+' '+eq.modelo+(eq.serial?' (S/N: '+eq.serial+')':'');
+    const lastSv=(eq.servicios||[]).slice(-1)[0];
+    nota=lastSv?.desc||'';
+    const estado=eq.estado||'';
+    if(estado.includes('recib'))templates=[...MSG_TEMPLATES.equipo_recibido];
+    else if(estado.includes('diagnó'))templates=[...MSG_TEMPLATES.equipo_diagnostico];
+    else if(estado.includes('reparac'))templates=[...MSG_TEMPLATES.equipo_reparacion];
+    else if(estado.includes('listo')||estado.includes('entrega'))templates=[...MSG_TEMPLATES.equipo_listo,...MSG_TEMPLATES.equipo_entregado];
+    else if(estado.includes('Entregado'))templates=[...MSG_TEMPLATES.equipo_entregado];
+    else templates=[...MSG_TEMPLATES.equipo_recibido,...MSG_TEMPLATES.equipo_diagnostico,...MSG_TEMPLATES.equipo_reparacion,...MSG_TEMPLATES.equipo_listo,...MSG_TEMPLATES.equipo_entregado];
+    msgContext={equipoId,type:'equipo',nombre,tel,mail,equipo,nota};
+  } else {
+    const doc=S.id?docs.find(d=>d.id===S.id):null;
+    nombre=gv('c-nom')||doc?.cliente||'Cliente';
+    tel=gv('c-tel')||doc?.tel||'';
+    mail=gv('c-mail')||doc?.mail||'';
+    docNum=$('doc-pfx').textContent+(gv('doc-num')||'S/N');
+    total=fmt(calcDoc().total);
+    templates=MSG_TEMPLATES[context]||[];
+    msgContext={type:context,nombre,tel,mail,docNum,total,equipo:'',nota:''};
+  }
+
+  $('msg-modal-title').textContent='Enviar Mensaje al Cliente';
+  $('msg-recipient-info').innerHTML=`<b>${nombre}</b>${tel?' &nbsp;·&nbsp; 📱 '+tel:''}${mail?' &nbsp;·&nbsp; ✉️ '+mail:''}`;
+
+  selectedTplKey=null;
+  selectedMsgChannel='wa';
+  $('msg-btn-wa').className='msg-type-btn on-wa';
+  $('msg-btn-mail').className='msg-type-btn';
+  $('msg-send-btn').innerHTML='<i class="fab fa-whatsapp"></i> Abrir WhatsApp';
+  $('msg-send-btn').style.background='#16a34a';
+
+  // Render templates
+  $('msg-template-list').innerHTML=templates.map(t=>`
+    <div class="msg-tpl" id="tpl-${t.key}" onclick="selectMsgTemplate('${t.key}')">
+      <div class="msg-tpl-title">${t.title}</div>
+      <div class="msg-tpl-preview">${t.text(msgContext).substring(0,80)}...</div>
+    </div>`).join('');
+
+  // Pre-select first
+  if(templates.length){
+    selectMsgTemplate(templates[0].key);
+  }
+
+  $('msg-modal').classList.add('open');
+}
+
+function selectMsgChannel(ch){
+  selectedMsgChannel=ch;
+  $('msg-btn-wa').className='msg-type-btn'+(ch==='wa'?' on-wa':'');
+  $('msg-btn-mail').className='msg-type-btn'+(ch==='mail'?' on-mail':'');
+  if(ch==='wa'){
+    $('msg-send-btn').innerHTML='<i class="fab fa-whatsapp"></i> Abrir WhatsApp';
+    $('msg-send-btn').style.background='#16a34a';
+  } else {
+    $('msg-send-btn').innerHTML='<i class="fas fa-envelope"></i> Abrir Correo';
+    $('msg-send-btn').style.background='var(--b6)';
+  }
+}
+
+function selectMsgTemplate(key){
+  selectedTplKey=key;
+  document.querySelectorAll('.msg-tpl').forEach(el=>el.classList.remove('selected'));
+  const el=$('tpl-'+key);if(el)el.classList.add('selected');
+  // Find template text across all groups
+  let tpl=null;
+  for(const group of Object.values(MSG_TEMPLATES)){
+    tpl=group.find(t=>t.key===key);if(tpl)break;
+  }
+  if(tpl)$('msg-preview').value=tpl.text(msgContext);
+}
+
+function sendMsg(){
+  const text=$('msg-preview').value.trim();
+  if(!text){alert('Escribe un mensaje antes de enviar.');return;}
+  if(selectedMsgChannel==='wa'){
+    const tel=(msgContext.tel||'').replace(/\D/g,'');
+    if(!tel){alert('Este cliente no tiene teléfono registrado. Cópialo manualmente.');return;}
+    const url=`https://wa.me/57${tel}?text=${encodeURIComponent(text)}`;
+    window.open(url,'_blank');
+  } else {
+    const mail=msgContext.mail||'';
+    if(!mail){alert('Este cliente no tiene correo registrado.');return;}
+    const subject=encodeURIComponent('RZ Systems - Información sobre su servicio');
+    const body=encodeURIComponent(text);
+    window.open(`mailto:${mail}?subject=${subject}&body=${body}`,'_blank');
+  }
+  closeModal('msg-modal');
+}
+
+// ── INIT ──────────────────────────────────────────────────
+initLogin();
+</script>
+</body>
+</html>
